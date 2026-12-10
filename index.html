@@ -174,8 +174,6 @@ body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-
 </head>
 <body>
 <div id="app">
-  <div class="demo" id="demo">نسخهٔ نمونه با شماره‌ها و نام‌های ساختگی</div>
-<script>if(typeof google!=="undefined"&&google.script){document.getElementById("demo").style.display="none"}</script>
   <header>
     <div class="row"><div style="min-width:0"><h1 id="ttl"></h1><div class="sub" id="sub"></div></div><div style="display:flex;gap:6px;align-items:center;flex:none"><span class="badge" id="today"></span><button id="logout2" class="hbtn" aria-label="خروج از حساب">خروج</button><button id="theme" aria-label="تغییر رنگ‌بندی" title="تغییر رنگ‌بندی"><i></i></button></div></div><div class="row" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap"><select id="assel" aria-label="مشاهدهٔ کارشناس" style="display:none"></select><select id="tabsel" aria-label="تب شیت" style="display:none"></select><button id="refresh" aria-label="بروزرسانی">⟳</button><span class="sync" id="sync"></span></div>
     <input class="search" id="q" type="search" placeholder="جستجوی نام، شماره یا تلگرام" aria-label="جستجو">
@@ -392,7 +390,7 @@ function cmpHtml(){
 function loadCmp(){
  if(CMP.busy||Date.now()-CMP.at<60000&&CMP.rows){var c=$('cmp');if(c)c.innerHTML=cmpHtml();return}
  CMP.busy=1;var ts=jshort(new Date()),tj=jfull(new Date());
- new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej).api({code:code,dev:devId(),action:'stats',all:1})}).then(function(r){
+ api({action:'stats',all:1}).then(function(r){
   CMP.busy=0;if(!r||!r.ok||!r.all)return;
   CMP.rows=r.all.map(function(e){var R=e.rows.map(function(x){return {callDate:x.d,dur:x.dur,msg:x.msg,tries:x.tries,status:x.status,result:x.result,nextJ:x.nextJ}});
    var T=R.filter(function(l){return isToday(l.callDate)});
