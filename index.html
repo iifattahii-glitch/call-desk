@@ -838,7 +838,7 @@ function motivHtml(){
 
 /* ---------- گزارش مدیر ---------- */
 var REP={rows:null,at:0,busy:0,err:'',period:'week',tab:'all',tabs:[]};
-function rpc(b){return api(b)}
+function rpc(b){return Promise.race([api(b),new Promise(function(_,rej){setTimeout(function(){rej(new Error('سرور جواب نداد، دوباره به‌روزرسانی را بزن'))},90000)})])}
 function repName(e){return NAMES[e.name]||e.name}
 function repLoad(force){
  if(DEMO||!experts.length||REP.busy||(!force&&REP.rows&&Date.now()-REP.at<120000))return;
@@ -876,7 +876,7 @@ function repHtml(){
  h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همهٔ تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
  h+='<div class="rp-tools"><button class="rp-x" data-rr="1">⟳ به‌روزرسانی</button><button class="rp-x" data-rx="html" data-all="1">خروجی کل HTML</button><button class="rp-x" data-rx="png" data-all="1">عکس کل گزارش</button>'+(REP.at?'<span class="rp-sub">آخرین دریافت '+hhmm(new Date(REP.at))+'</span>':'')+'</div></div>';
  if(REP.err&&!REP.rows)return h+'<div class="empty">گزارش دریافت نشد: '+esc(REP.err)+'</div>';
- if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس…</div>';
+ if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخهٔ گزارش 2</small></div>';
  var S=repSum(),best=S.filter(function(r){return r.rank===1})[0],mxc=Math.max.apply(null,S.map(function(r){return r.calls}))||1;
  var col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
  h+='<div id="rp-body">';
