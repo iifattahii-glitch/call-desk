@@ -787,7 +787,7 @@ var told={};
 setInterval(function(){if(!code||viewAs||experts.length)return;var tj=jfull(new Date()),now=hhmm(new Date());leads.forEach(function(l){var k=l.row+l.nextJ+l.nextT;if(l.nextT&&l.nextJ===tj&&l.nextT<=now&&!told[k]&&isDue(l)){told[k]=1;toast('⏰ وقت تماس با '+(l.name||shownPhone(l.phone)));try{navigator.vibrate([300,150,300])}catch(e){}if(!$('sheet').classList.contains('open'))render()}})},30000);
 /* ===================== انگیزه برای کارشناس + گزارش مدیر ===================== */
 var GOAL_ANS=40,WORK_DAYS=6,DAY_H0=9,DAY_H1=19;
-var EXC=['#3987e5','#e0662f','#1aa274'];
+var EXC=['#8a72ee','#bf8d2f','#d8628a'];
 var STC={'پاسخ داد':'#22c55e','تماس در آینده':'#a78bfa','بی پاسخ':'#6b7280','اشغال یا خاموش':'#f59e0b','شماره اشتباه':'#ef4444','بدون وضعیت':'#94a3b8'};
 var RSC={'کمبود سرمایه':'#f59e0b','بروکر دیگر':'#3b82f6','پراپ‌کار':'#a78bfa','عدم اعتماد':'#ef4444','وقت ندارد':'#14b8a6','سایر':'#6b7280'};
 function enN(s){return enD(String(s==null?'':s))}
