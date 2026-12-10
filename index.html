@@ -841,7 +841,7 @@ var REP={rows:null,at:0,busy:0,err:'',period:'week',tab:'all',tabs:[]};
 function rpc(b){return api(b)}
 function repName(e){return NAMES[e.name]||e.name}
 function repLoad(force){
- if(!GS||!experts.length||REP.busy||(!force&&REP.rows&&Date.now()-REP.at<120000))return;
+ if(DEMO||!experts.length||REP.busy||(!force&&REP.rows&&Date.now()-REP.at<120000))return;
  REP.busy=1;REP.err='';
  Promise.all(experts.map(function(e){
   return rpc({action:'leads',as:e.id}).then(function(r){
