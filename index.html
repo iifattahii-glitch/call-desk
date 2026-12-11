@@ -154,7 +154,7 @@ textarea,input[type=number],input[type=text],input[type=time],.fsel{width:100%;b
 .mo-note{font-size:12px;color:var(--mute);line-height:1.8}
 .mo-warn{background:var(--warnBg);border:1.5px solid var(--yellow);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700;color:var(--tx)}
 .mo-steps{display:flex;justify-content:space-between;gap:6px}.mo-st{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute);flex:1}.mo-st i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px dashed var(--ice3);color:var(--mute);box-sizing:border-box}.mo-st.on{color:var(--tx)}.mo-st.on i{background:var(--c);border:0;color:#111}
-.mo-days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:8px 0 4px}.mo-d{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mute)}.mo-d i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--ice3);box-sizing:border-box;font-size:11px;color:var(--tx)}.mo-d.ok i{background:#22c55e;border:0;color:#08090b;font-weight:700}.mo-d.low i{border:2px solid var(--red);color:var(--red)}.mo-d.now i{border:2px solid var(--yellow);color:var(--yellow)}
+.mo-days{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:8px 0 4px}.mo-d{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mute)}.mo-d i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--ice3);box-sizing:border-box;font-size:11px;color:var(--tx)}.mo-d.ok i{background:#22c55e;border:0;color:#08090b;font-weight:700}.mo-d.low i{border:2px solid var(--red);color:var(--red)}.mo-d.now i{border:2px solid var(--yellow);color:var(--yellow)}
 .rp-top{display:grid;gap:8px;margin-bottom:12px}.rp-top .chips{margin:0}.rp-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .rp-card{background:var(--surf);border:1.5px solid var(--ice2);border-radius:16px;padding:14px;margin-bottom:12px;color:var(--tx)}.rp-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.rp-ch b{font-size:15px}.rp-ch small{font-weight:400;color:var(--mute);font-size:12px}
 .rp-x{border:1.5px solid var(--ice2);background:transparent;color:var(--mute);border-radius:9px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer}
@@ -184,7 +184,14 @@ textarea,input[type=number],input[type=text],input[type=time],.fsel{width:100%;b
 
 /* تم‌ها: کارشناس از دکمهٔ هدر بین «گرافیتی» و «سبزآبی» جابه‌جا می‌کند */
 html[data-theme="graphite"]{color-scheme:dark;--hd:#08090b;--strong:#2a2e37;--tx:#f3f4f6;--ink:#f3f4f6;--accInk:#1a0d00;--yellow:#ff8a00;--yellow2:#ffa94d;--ice:#08090b;--ice2:#24272e;--ice3:#3d424c;--surf:#0c0d10;--card:#0c0d10;--mute:#a1a6b3;--onstrong:#fff;--hdMute:#9aa0ad;--warnBg:#3a2a10;--red:#ef4444;--blue:#3b82f6;--redLine:#5a2427;--blueLine:#1f3d63}
-html[data-theme="teal"]{color-scheme:light;--hd:#14264d;--strong:#14264d;--tx:#14264d;--ink:#14264d;--accInk:#fff;--yellow:#3d5088;--yellow2:#22397a;--ice:#f5f7fb;--ice2:#e3e8f2;--ice3:#c4cde4;--surf:#fff;--card:#fff;--mute:#5d6b8a;--onstrong:#fff;--hdMute:#c4cde4;--warnBg:#fff4d1;--redLine:#f3b4b2;--blueLine:#b6d6f6}
+html[data-theme="teal"]{color-scheme:light;--hd:#2b4c9b;--strong:#2b4c9b;--tx:#1b2f5e;--ink:#1b2f5e;--accInk:#fff;--yellow:#3a63c9;--yellow2:#2b4c9b;--ice:#dfe7f8;--ice2:#cfdaf2;--ice3:#a9bce6;--surf:#fff;--card:#fff;--mute:#566a95;--onstrong:#fff;--hdMute:#c9d6f3;--warnBg:#fff4d1;--redLine:#f3b4b2;--blueLine:#b6d6f6}
+html[data-theme="teal"] header{background:linear-gradient(135deg,#3a63c9 0%,#2b4c9b 55%,#1f3a7a 100%)}
+html[data-theme="teal"] #app,html[data-theme="teal"] body{background:linear-gradient(180deg,#2b4c9b 0%,#3354a8 45%,#3a5cb3 100%) fixed}
+html[data-theme="teal"] header{box-shadow:0 1px 0 rgba(255,255,255,.12)}
+html[data-theme="teal"] .rp-top,html[data-theme="teal"] .rp-top *{--tx:#fff;--mute:#c9d6f3}
+html[data-theme="teal"] .rp-top .chip,html[data-theme="teal"] .rp-top .rp-x{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+html[data-theme="teal"] .chip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}html[data-theme="teal"] .chip .cnt{background:rgba(255,255,255,.18)}html[data-theme="teal"] .chip[aria-pressed="true"]{background:#fff;border-color:#fff;color:#2b4c9b}html[data-theme="teal"] .chip[aria-pressed="true"] .cnt{background:rgba(43,76,155,.12)}
+html[data-theme="teal"] .rp-card,html[data-theme="teal"] .card{box-shadow:0 6px 18px rgba(43,76,155,.08)}
 html[data-theme="graphite"] .chip .cnt{background:rgba(255,255,255,.08)}
 html[data-theme="graphite"] .card,html[data-theme="graphite"] nav{box-shadow:0 4px 14px rgba(0,0,0,.35)}
 html[data-theme="graphite"] .login input{border:0}
@@ -192,9 +199,9 @@ html[data-theme="graphite"] .card,html[data-theme="graphite"] .stat{border:1px s
 html[data-theme="graphite"] header{border-bottom:1px solid #2a2e37}
 html[data-theme="graphite"] nav{border-top:1px solid #2a2e37}
 body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-color .35s,color .35s,border-color .35s}
-#theme{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.55);padding:0;cursor:pointer;display:grid;place-items:center;flex:none;background:conic-gradient(#ff8a00 0 50%,#ff9f8a 50% 100%);transition:transform .2s}
+#theme{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.7);padding:0;cursor:pointer;display:block;flex:none;background:linear-gradient(135deg,#08090b 0 50%,#3a63c9 50% 100%);box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .3s}
 #theme:active{transform:rotate(180deg) scale(.9)}
-#theme i{width:14px;height:14px;border-radius:50%;background:var(--hd);display:block}
+#theme i{display:none}
 #tabsel,#assel{border:1.5px solid rgba(255,255,255,.4)!important;font-weight:700}
 #tabsel{background:rgba(255,255,255,.14)!important;color:#fff!important}
 #tabsel option,#assel option{color:#fff!important;background:#1c1f26!important}
@@ -374,7 +381,7 @@ function api(body){
  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
 }
 var THEMES={graphite:'گرافیتی',teal:'فارکس فارسی'},themeLocal=0;
-function applyTheme(t){if(!THEMES[t])t='graphite';document.documentElement.setAttribute('data-theme',t);var n=document.getElementById('themeNm');if(n)n.textContent=THEMES[t];var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='teal'?'#14264d':'#08090b';return t}
+function applyTheme(t){if(!THEMES[t])t='graphite';document.documentElement.setAttribute('data-theme',t);var n=document.getElementById('themeNm');if(n)n.textContent=THEMES[t];var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='teal'?'#2b4c9b':'#08090b';return t}
 function curTheme(){return document.documentElement.getAttribute('data-theme')||'graphite'}
 function toggleTheme(){var t=applyTheme(curTheme()==='graphite'?'teal':'graphite');sset('ca-theme',t);themeLocal=Date.now();toast('رنگ‌بندی: '+THEMES[t]);if(!DEMO&&code)api({action:'theme',theme:t}).catch(function(){})}
 function srvTheme(t){if(t&&THEMES[t]&&Date.now()-themeLocal>30000&&t!==curTheme()){applyTheme(t);sset('ca-theme',t)}}
@@ -910,7 +917,7 @@ function repHtml(){
  h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همهٔ تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
  h+='<div class="rp-tools"><button class="rp-x" data-rr="1">⟳ به‌روزرسانی</button><button class="rp-x" data-rx="html" data-all="1">خروجی کل HTML</button><button class="rp-x" data-rx="png" data-all="1">عکس کل گزارش</button>'+(REP.at?'<span class="rp-sub">آخرین دریافت '+hhmm(new Date(REP.at))+'</span>':'')+'</div></div>';
  if(REP.err&&!REP.rows)return h+'<div class="empty">گزارش دریافت نشد: '+esc(REP.err)+'</div>';
- if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخهٔ گزارش 3</small></div>';
+ if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخهٔ گزارش 5</small></div>';
  var S=repSum(),best=S.filter(function(r){return r.rank===1})[0],mxc=Math.max.apply(null,S.map(function(r){return r.calls}))||1;
  var col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
  h+='<div id="rp-body">';
