@@ -182,7 +182,7 @@ textarea,input[type=number],input[type=text],input[type=time],.fsel{width:100%;b
 .upd{position:absolute;top:calc(env(safe-area-inset-top) + 8px);inset-inline:16px;z-index:40;background:var(--yellow);color:var(--accInk);font-weight:700;text-align:center;padding:12px;border-radius:14px;text-decoration:none;box-shadow:0 8px 24px rgba(20,38,77,.25);animation:up .3s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* تم‌ها: کارشناس از دکمهٔ هدر بین «گرافیتی» و «سبزآبی» جابه‌جا می‌کند */
+/* تم‌ها: کارشناس از دکمه هدر بین «گرافیتی» و «سبزآبی» جابه‌جا می‌کند */
 html[data-theme="graphite"]{color-scheme:dark;--hd:#08090b;--strong:#2a2e37;--tx:#f3f4f6;--ink:#f3f4f6;--accInk:#1a0d00;--yellow:#ff8a00;--yellow2:#ffa94d;--ice:#08090b;--ice2:#24272e;--ice3:#3d424c;--surf:#0c0d10;--card:#0c0d10;--mute:#a1a6b3;--onstrong:#fff;--hdMute:#9aa0ad;--warnBg:#3a2a10;--red:#ef4444;--blue:#3b82f6;--redLine:#5a2427;--blueLine:#1f3d63}
 html[data-theme="teal"]{color-scheme:light;--hd:#2b4c9b;--strong:#2b4c9b;--tx:#1b2f5e;--ink:#1b2f5e;--accInk:#fff;--yellow:#3a63c9;--yellow2:#2b4c9b;--ice:#dfe7f8;--ice2:#cfdaf2;--ice3:#a9bce6;--surf:#fff;--card:#fff;--mute:#566a95;--onstrong:#fff;--hdMute:#c9d6f3;--warnBg:#fff4d1;--redLine:#f3b4b2;--blueLine:#b6d6f6}
 html[data-theme="teal"] header{background:linear-gradient(135deg,#3a63c9 0%,#2b4c9b 55%,#1f3a7a 100%)}
@@ -274,10 +274,10 @@ body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-
 </head>
 <body>
 <div id="app">
-  <div class="demo" id="demo" style="display:none">نسخهٔ نمونه با شماره‌ها و نام‌های ساختگی</div>
+  <div class="demo" id="demo" style="display:none">نسخه نمونه با شماره‌ها و نام‌های ساختگی</div>
 <script>if(typeof google!=="undefined"&&google.script){document.getElementById("demo").style.display="none"}</script>
   <header>
-    <div class="row"><div style="min-width:0"><h1 id="ttl">پیج آرش</h1><div class="sub" id="sub"></div></div><div style="display:flex;gap:6px;align-items:center;flex:none"><span class="badge" id="today"></span><button id="logout2" class="hbtn" aria-label="خروج از حساب">خروج</button><button id="theme" aria-label="تغییر رنگ‌بندی" title="تغییر رنگ‌بندی"><i></i></button></div></div><div class="row" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap"><select id="assel" aria-label="مشاهدهٔ کارشناس" style="display:none"></select><select id="tabsel" aria-label="تب شیت" style="display:none"></select><button id="refresh" aria-label="بروزرسانی"><svg class="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><svg class="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity=".22"/><path d="M21 12a9 9 0 0 0-9-9"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="sync" id="sync"></span></div>
+    <div class="row"><div style="min-width:0"><h1 id="ttl">پیج آرش</h1><div class="sub" id="sub"></div></div><div style="display:flex;gap:6px;align-items:center;flex:none"><span class="badge" id="today"></span><button id="logout2" class="hbtn" aria-label="خروج از حساب">خروج</button><button id="theme" aria-label="تغییر رنگ‌بندی" title="تغییر رنگ‌بندی"><i></i></button></div></div><div class="row" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap"><select id="assel" aria-label="مشاهده کارشناس" style="display:none"></select><select id="tabsel" aria-label="تب شیت" style="display:none"></select><button id="refresh" aria-label="بروزرسانی"><svg class="i-ref" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><svg class="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity=".22"/><path d="M21 12a9 9 0 0 0-9-9"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><span class="sync" id="sync"></span></div>
     <input class="search" id="q" type="search" placeholder="جستجوی نام، شماره یا تلگرام" aria-label="جستجو">
   </header>
   <main id="main"></main>
@@ -356,14 +356,14 @@ function jp(v){
 function jd(v){var p=jp(v);return p?p.d:''}
 function isToday(v){return jd(v)===jfull(new Date())}
 function p10(p){return digits(enD(p)).slice(-10)}
-/* در صفحهٔ مدیر (welcom II) همه لول 2 هستند و باید در لیست تماس بمانند */
+/* در صفحه مدیر (welcom II) همه لول 2 هستند و باید در لیست تماس بمانند */
 function isConv(l){return !!l.opened||l.result==='ثبت نام انجام شد'||(!(experts.length&&!viewAs)&&/سطح ?[2۲]|واریز/.test(l.stage||''))}
 function ourConv(l){return !!l.opened||l.result==='ثبت نام انجام شد'}
 function closed(l){return isConv(l)||l.done===true||l.status==='شماره اشتباه'||l.status==='تکرار'}
 
 
 var store=null;try{store=window.localStorage}catch(e){}
-/* حافظهٔ مرورگر داخل صفحهٔ گوگل با بستن یا رفرش پاک می‌شود؛ چیزهای مهم (ورود، تماس در جریان) در آدرس صفحه نگه داشته می‌شوند */
+/* حافظه مرورگر داخل صفحه گوگل با بستن یا رفرش پاک می‌شود؛ چیزهای مهم (ورود، تماس در جریان) در آدرس صفحه نگه داشته می‌شوند */
 var HS={},HKEYS={'ca-theme':1,'ca-tab':1,'ca-rep':1},hsT=0;
 var GURL=(typeof google!=='undefined'&&google.script&&google.script.history&&google.script.url)?google.script:null;
 function hsSave(){if(!GURL)return;clearTimeout(hsT);hsT=setTimeout(function(){try{GURL.history.replace(null,{},'s='+encodeURIComponent(JSON.stringify(HS)))}catch(e){}},150)}
@@ -373,7 +373,7 @@ function sset(k,v){if(GURL&&HKEYS[k]){if(v==null||v===''||(Array.isArray(v)&&!v.
 var GS=(typeof google!=='undefined'&&google.script&&google.script.run)?google.script.run:null;
 var DEMO=!API_URL&&!GS;
 var code=DEMO?'demo':sget('ca-code',''),expert=sget('ca-expert',''),tabName=sget('ca-tab',''),tabs=[];
-/* حالت ناظر: مدیر می‌تواند صفحهٔ هر کارشناس را ببیند (فقط نمایش) */
+/* حالت ناظر: مدیر می‌تواند صفحه هر کارشناس را ببیند (فقط نمایش) */
 var viewAs='',experts=sget('ca-experts',[]);
 function viewName(){var e=experts.filter(function(x){return x.id===viewAs})[0];return e?(NAMES[e.name]||e.name):''}
 var leads=[],queue=sget('ca-queue',[]);
@@ -387,8 +387,8 @@ function norm(l){var d={name:'',phone:'',tg:'',stage:'',hot:false,tries:0,status
 leads=sget('ca-leads',[]);if(DEMO&&!leads.length)leads=seed();
 
 var _dev='';
-/* شناسهٔ دستگاه از مشخصات ثابت خود گوشی ساخته می‌شود (نه از حافظهٔ مرورگر)،
-   چون حافظهٔ صفحه با بستن اپ پاک می‌شد و هر بار شناسهٔ تازه می‌ساخت. */
+/* شناسه دستگاه از مشخصات ثابت خود گوشی ساخته می‌شود (نه از حافظه مرورگر)،
+   چون حافظه صفحه با بستن اپ پاک می‌شد و هر بار شناسه تازه می‌ساخت. */
 function h32(str,seed){var h=seed>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
 function devId(){
  if(_dev)return _dev;
@@ -488,14 +488,14 @@ function weekDays(){ // از شنبه تا امروز
  return out;
 }
 function countBy(arr,key,vals){return vals.map(function(v){return [v,arr.filter(function(l){return l[key]===v}).length]}).filter(function(p){return p[1]>0})}
-/* پیام آمادهٔ پیگیری برای بی‌پاسخ‌ها — متن را می‌شود عوض کرد */
+/* پیام آماده پیگیری برای بی‌پاسخ‌ها — متن را می‌شود عوض کرد */
 var FOLLOW_MSG='درود بر شما\nوقتتون بخیر باشه 🌸\n\nاز آکادمی فارکس فارسی باهاتون تماس گرفتم ولی متاسفانه موفق نشدم صحبت کنم 📞\n\nهر زمان فرصت داشتید همین‌جا خبرم کنید تا در خدمتتون باشم 🙏';
-/* هدف روزانهٔ تماس هر کارشناس */
+/* هدف روزانه تماس هر کارشناس */
 var DAILY_GOAL=80;
 var CMP={at:0,rows:null,busy:0};
 function cmpHtml(){
  if(!CMP.rows)return '<div class="empty" style="padding:14px">در حال دریافت…</div>';
- return '<div class="late" style="color:var(--mute);margin:8px 8px 0">زمان مکالمه به ساعت:دقیقه • مؤثر = پاسخ‌داده با نتیجهٔ ارسال لینک، درحال بررسی، در حال پیگیری یا ثبت‌نام</div><table><thead><tr><th>کارشناس</th><th>تماس</th><th>پاسخ</th><th>مؤثر</th><th>لینک</th><th>تبدیل</th><th>زمان مکالمه</th><th>پیگیری</th></tr></thead><tbody>'+CMP.rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.n.calls+'</td><td>'+r.n.ans+'</td><td>'+r.n.eff+'</td><td>'+r.n.link+'</td><td>'+r.n.conv+'</td><td dir="ltr">'+hms(r.talk)+'</td><td>'+r.due+'</td></tr>'}).join('')+'</tbody></table>'+CMP.rows.filter(function(r){return r.nodate}).map(function(r){return '<div class="late" style="margin:6px 8px">⚠️ '+esc(r.name)+': '+r.nodate+' ردیف در شیت به‌جای تاریخ «ثبت تاریخ امروز» دارد و در آمار شمرده نشده</div>'}).join('');
+ return '<div class="late" style="color:var(--mute);margin:8px 8px 0">زمان مکالمه به ساعت:دقیقه • مؤثر = پاسخ‌داده با نتیجه ارسال لینک، درحال بررسی، در حال پیگیری یا ثبت‌نام</div><table><thead><tr><th>کارشناس</th><th>تماس</th><th>پاسخ</th><th>مؤثر</th><th>لینک</th><th>تبدیل</th><th>زمان مکالمه</th><th>پیگیری</th></tr></thead><tbody>'+CMP.rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+r.n.calls+'</td><td>'+r.n.ans+'</td><td>'+r.n.eff+'</td><td>'+r.n.link+'</td><td>'+r.n.conv+'</td><td dir="ltr">'+hms(r.talk)+'</td><td>'+r.due+'</td></tr>'}).join('')+'</tbody></table>'+CMP.rows.filter(function(r){return r.nodate}).map(function(r){return '<div class="late" style="margin:6px 8px">⚠️ '+esc(r.name)+': '+r.nodate+' ردیف در شیت به‌جای تاریخ «ثبت تاریخ امروز» دارد و در آمار شمرده نشده</div>'}).join('');
 }
 function loadCmp(){
  if(CMP.busy||Date.now()-CMP.at<60000&&CMP.rows){var c=$('cmp');if(c)c.innerHTML=cmpHtml();return}
@@ -570,7 +570,7 @@ function otherDue(){var tj=jfull(new Date());return allRows().filter(function(x)
 function isTodo(l){if(isConv(l))return false;return !l.tries||l.status==='بی پاسخ'||l.status==='اشغال یا خاموش'||l.status==='تماس در آینده'||(!l.status&&!l.result)}
 function byRow(id){return leads.filter(function(l){return String(l.row)===String(id)})[0]}
 
-/* آمار از همهٔ تب‌های شیت؛ کاری که مستقیم در شیت ثبت شده هم حساب می‌شود */
+/* آمار از همه تب‌های شیت؛ کاری که مستقیم در شیت ثبت شده هم حساب می‌شود */
 var SROWS=null,SAT=0,SBUSY=0,SKEY='',SSIG='';
 /* به‌روزرسانی خودکار نباید صفحه را بپراند: وقتی کاربر در حال اسکرول یا لمس است صبر می‌کند */
 var lastTouch=0,softT=0;
@@ -591,7 +591,7 @@ function loadStats(force){
 function render(){
  if(!DEMO&&!code){$('login').classList.add('open');return}
  $('login').classList.remove('open');
- var vb=$('viewbar');if(!vb){vb=document.createElement('div');vb.id='viewbar';vb.className='viewbar';$('app').insertBefore(vb,$('main'))}vb.style.display=viewAs?'':'none';vb.textContent='👁 حالت مشاهده: چیزی ثبت نمی‌شود. برای ثبت تماس «صفحهٔ خودم» را انتخاب کن.';
+ var vb=$('viewbar');if(!vb){vb=document.createElement('div');vb.id='viewbar';vb.className='viewbar';$('app').insertBefore(vb,$('main'))}vb.style.display=viewAs?'':'none';vb.textContent='👁 حالت مشاهده: چیزی ثبت نمی‌شود. برای ثبت تماس «صفحه خودم» را انتخاب کن.';
  var q=$('q').value,tj=jfull(new Date()),ts=jshort(new Date());
  var adminHome=!!(experts.length&&!viewAs);if(adminHome)tab='report';
  $('ttl').textContent=DEMO?'آرش ربانی (نمونه)':(adminHome?'پنل گزارش مدیر':viewAs?('👁 '+viewName()):(NAMES[expert]||expert||''));$('q').style.display=adminHome?'none':'';
@@ -631,12 +631,12 @@ function render(){
   html+='<div class="stats"><div class="stat"><b>'+td.length+'</b><span>تماس گرفته‌شده</span></div><div class="stat"><b>'+ans+'</b><span>پاسخ داد</span></div><div class="stat"><b>'+links+'</b><span>لینک ارسال شد</span></div><div class="stat"><b>'+nn.conv+'</b><span>تبدیل</span></div></div>';html=html.replace('<b>'+nn.conv+'</b><span>تبدیل','<b>'+convToday()+'</b><span>تبدیل');
   var tsec=0,tn=0;td.forEach(function(l){var v=String(l.dur||'').trim(),m=v.match(/^(?:(\d+):)?(\d+):(\d{1,2})$/);if(m){tsec+=(+(m[1]||0))*3600+(+m[2])*60+(+m[3]);tn++}else if(/^\d+$/.test(v)){tsec+=(+v)*60;tn++}});
   var th=Math.floor(tsec/3600),tm=Math.floor(tsec%3600/60),tss=tsec%60;
-  html+='<div class="stat talk"><b dir="ltr">'+th+':'+(tm<10?'0':'')+tm+':'+(tss<10?'0':'')+tss+'</b><span>مدت کل مکالمهٔ امروز (ساعت:دقیقه:ثانیه)'+(tn?' • میانگین هر تماس '+Math.round(tsec/tn/60*10)/10+' دقیقه':'')+'</span></div>';
+  html+='<div class="stat talk"><b dir="ltr">'+th+':'+(tm<10?'0':'')+tm+':'+(tss<10?'0':'')+tss+'</b><span>مدت کل مکالمه امروز (ساعت:دقیقه:ثانیه)'+(tn?' • میانگین هر تماس '+Math.round(tsec/tn/60*10)/10+' دقیقه':'')+'</span></div>';
   html+='<div class="sec">باقی‌مانده برای تماس: '+leads.filter(isTodo).length+' • پیگیری امروز: '+dueList().length+'</div>';
   html+='<div class="sec">گزارش کارکرد</div><div class="chips"><button class="chip" data-rep="day" aria-pressed="'+(repMode==='day')+'">گزارش امروز</button><button class="chip" data-rep="week" aria-pressed="'+(repMode==='week')+'">گزارش این هفته</button></div>';
   if(repMode==='day'){var rt=repTexts();html+='<div class="repf">'+REPF.map(function(x){return '<label class="rl" for="rp_'+x[0]+'">'+x[1]+'</label><textarea class="rin" id="rp_'+x[0]+'" data-rk="'+x[0]+'" rows="2">'+esc(rt[x[0]]||'')+'</textarea>'}).join('')+'</div>'}
   html+='<pre class="rep" id="reptext">'+esc(buildReport(repMode))+'</pre><button class="btn y" id="cprep" style="width:100%;margin:10px 0 16px">'+IC.copy+' کپی گزارش برای ارسال</button>';
-  if(experts.length&&!viewAs){html+='<div class="sec">مقایسهٔ امروز کارشناس‌ها</div><div class="cmp" id="cmp">'+cmpHtml()+'</div>';setTimeout(loadCmp,0)}
+  if(experts.length&&!viewAs){html+='<div class="sec">مقایسه امروز کارشناس‌ها</div><div class="cmp" id="cmp">'+cmpHtml()+'</div>';setTimeout(loadCmp,0)}
   html+=DEMO?'<button class="btn alt" id="reset" style="width:100%">بازگرداندن داده‌های نمونه</button>':'<button class="btn alt" id="logout" style="width:100%">خروج</button>';
  }
  $('main').innerHTML=html;
@@ -678,7 +678,7 @@ function buildForm(){
   h+='<div class="fl">حجم سرمایه</div>'+btns('capital',LIST.capital,d.capital);
   h+='<div class="fl">مدت مکالمه (دقیقه:ثانیه)'+(d.baseDur?' • با '+fmtMin(d.baseDur)+' تماس قبلی امروز جمع می‌شود':'')+'</div><input type="text" inputmode="numeric" id="dur" placeholder="دقیقه:ثانیه" dir="ltr" value="'+esc(d.dur)+'">';
  }
- if(d.status&&!answered)h+='<div class="fl">ارسال پیام</div>'+btns('msg',LIST.msg,d.msg)+(/بی پاسخ|اشغال/.test(d.status)?'<button class="btn alt tmpl" id="cpmsg">'+IC.copy+' کپی پیام آمادهٔ پیگیری</button>':'');
+ if(d.status&&!answered)h+='<div class="fl">ارسال پیام</div>'+btns('msg',LIST.msg,d.msg)+(/بی پاسخ|اشغال/.test(d.status)?'<button class="btn alt tmpl" id="cpmsg">'+IC.copy+' کپی پیام آماده پیگیری</button>':'');
  h+='<div class="fl">پیگیری / تماس مجدد'+(d.nextJ?' • <bdi dir="ltr">'+esc(d.nextJ+(d.nextT?' '+d.nextT:''))+'</bdi>':'')+'</div><div class="opts" data-k="nextJ">'+[['امروز',0],['فردا',1],['3 روز بعد',3],['هفته بعد',7]].map(function(x){var v=plusJ(x[1]);return '<button class="opt" data-v="'+v+'" aria-pressed="'+(d.nextJ===v)+'">'+x[0]+'</button>'}).join('')+'<button class="opt" data-v="" aria-pressed="'+(!d.nextJ)+'">ندارد</button></div>';
  var np=d.nextJ?d.nextJ.split('/'):[],cj=jparts(new Date());
  var opt=function(n,sel,ph,lab){var o='<option value="">'+ph+'</option>';for(var i=1;i<=n;i++)o+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+(lab?lab[i-1]:i)+'</option>';return o};
@@ -757,12 +757,12 @@ function restoreDraft(){
  var l=byRow(s.row);if(!l){if(leads.length&&!busyLoad)clearDraft();return}if(digits(l.phone)!==digits(s.phone)){clearDraft();return}
  openSheet(l.row);draft=s.draft;buildForm();applyDur();toast('فرم تماس قبلی باز شد؛ نتیجه را ثبت کن');
 }
-/* به‌روزرسانی خودکار: اگر نسخهٔ جدید اپ منتشر شد، اپ خودش (یا با یک لمس) تازه می‌شود */
+/* به‌روزرسانی خودکار: اگر نسخه جدید اپ منتشر شد، اپ خودش (یا با یک لمس) تازه می‌شود */
 var APPVER=null;
 function checkVer(v){
  if(!v)return;if(APPVER===null){APPVER=v;return}
  if(v===APPVER||$('upd'))return;
- var a=document.createElement('a');a.id='upd';a.className='upd';a.target='_top';a.href=EXEC_URL;a.textContent='✨ نسخهٔ جدید اپ آماده است — برای به‌روزرسانی بزن';
+ var a=document.createElement('a');a.id='upd';a.className='upd';a.target='_top';a.href=EXEC_URL;a.textContent='✨ نسخه جدید اپ آماده است — برای به‌روزرسانی بزن';
  document.getElementById('app').appendChild(a);
 }
 var EXEC_URL='./';
@@ -798,7 +798,7 @@ function toggleMic(){
  try{rec=new SR()}catch(e){toast('میکروفون در دسترس نیست؛ از میکروفون کیبورد استفاده کن');nt.focus();return}
  rec.lang='fa-IR';rec.interimResults=true;rec.continuous=true;
  rec.onresult=function(e){var tmp='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+' ';else tmp+=e.results[i][0].transcript}nt.value=(base?base+' ':'')+(fin+tmp).trim();draft.note=nt.value};
- rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('اجازهٔ میکروفون داده نشد؛ از میکروفون کیبورد استفاده کن');nt.focus()}};
+ rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('اجازه میکروفون داده نشد؛ از میکروفون کیبورد استفاده کن');nt.focus()}};
  rec.onend=function(){rec=null;var m=$('mic');if(m)m.classList.remove('on')};
  try{rec.start();mb.classList.add('on');toast('بگو… برای توقف دوباره بزن')}catch(e){rec=null;toast('میکروفون در دسترس نیست')}
 }
@@ -816,7 +816,7 @@ document.addEventListener('click',function(e){
  if(t.closest('#reset')){leads=seed();sset('ca-leads',leads);render();toast('داده‌های نمونه برگشت');return}
  var rp=t.closest('[data-rep]');if(rp){repMode=rp.dataset.rep;render();return}
  if(t.closest('#cprep')){copyText(buildReport(repMode),'گزارش کپی شد');return}
- if(t.closest('#logout')||t.closest('#logout2')){if(DEMO){toast('در نسخهٔ نمونه ورود و خروج نداریم');return}logout(true);toast('خارج شدی');return}
+ if(t.closest('#logout')||t.closest('#logout2')){if(DEMO){toast('در نسخه نمونه ورود و خروج نداریم');return}logout(true);toast('خارج شدی');return}
  if(t.closest('#theme')){toggleTheme();return}
  if(t.closest('#refresh')){var rb=$('refresh');if(rb.classList.contains('spin'))return;rb.classList.remove('done');rb.classList.add('spin');var t0=Date.now(),p=flush().then(function(){return fetchLeads()});if(tab==='report'&&experts.length)p=p.then(function(){return repLoad(true)});p.then(function(){setTimeout(function(){rb.classList.remove('spin');rb.classList.add('done');setTimeout(function(){rb.classList.remove('done')},1400)},Math.max(0,600-(Date.now()-t0)))},function(){rb.classList.remove('spin');toast('به‌روزرسانی نشد، دوباره بزن')});return}
  if(t.closest('#back')){autoSave(true);clearDraft();$('sheet').classList.remove('open');render();return}
@@ -849,7 +849,7 @@ window.addEventListener('online',function(){flush()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 
 setInterval(function(){flush()},8000);
-/* شماره‌های تازهٔ شیت خودکار بیاید: هر 20 ثانیه وقتی اپ جلوی چشم است */
+/* شماره‌های تازه شیت خودکار بیاید: هر 20 ثانیه وقتی اپ جلوی چشم است */
 setInterval(function(){if(!DEMO&&code&&document.visibilityState==='visible'&&!busy&&!queue.length)fetchLeads(true)},20000);
 function jToDate(j,t){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-40);for(var i=0;i<440;i++){if(jfull(d)===j){var p=t.split(':');d.setHours(+p[0],+p[1],0,0);return d}d.setDate(d.getDate()+1)}return null}
 function calLink(d,name,phone){var f=function(x){return x.toISOString().replace(/[-:]|\.\d{3}/g,'')};return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('تماس: '+name)+'&details='+encodeURIComponent(shownPhone(phone))+'&dates='+f(d)+'/'+f(new Date(d.getTime()+900000))}
@@ -868,7 +868,7 @@ function rtip(t){toast(t);clearTimeout(toast.t);toast.t=setTimeout(function(){$(
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-tip]');if(t)rtip(t.getAttribute('data-tip'))});
 function dayStat(key){var R=allRows().filter(function(l){return jd(l.callDate)===key});return {calls:R.length,ans:R.filter(function(l){return l.status==='پاسخ داد'}).length}}
 
-/* نوار بالای صفحه: دو حلقهٔ هدف امروز */
+/* نوار بالای صفحه: دو حلقه هدف امروز */
 function updSub(){
  if(experts.length&&!viewAs){var dn=allRows().filter(function(l){return isToday(l.callDate)}).length;$('sub').innerHTML='<span>گزارش سه کارشناس</span>';return}
  var t=dayStat(jfull(new Date())),rc=Math.max(0,DAILY_GOAL-t.calls),ra=Math.max(0,GOAL_ANS-t.ans);
@@ -905,16 +905,16 @@ function mgrCards(B,col){
  var k=function(val,lab,cur,prev,suf){return '<div class="bd-k"><b>'+val+'</b><span>'+lab+'</span>'+bDelta(cur,prev,suf)+'</div>'};
  var m='<div class="bd-k4">'+k(c,'تماس کل',c,pc_)+k(pc(a,c)+'%','نرخ پاسخ',pc(a,c),pc(pa,pc_),'%')+k(v,'ثبت‌نام / تبدیل',v,pv)+k(pc(v,c)+'%','نرخ تبدیل',pc(v,c),pc(pv,pc_),'%')+'</div>';
  if(w)m+='<div class="bd-star" style="--c:'+col(w)+'"><i>'+esc(bFirst(w.ex).charAt(0))+'</i><div><b>'+esc(w.ex)+' • کارشناس برتر هفته</b><small>'+w.conv+' تبدیل • نرخ پاسخ '+w.ansR+'% • امتیاز '+w.score+'</small></div></div>';
- h+=rcard('rp-mgr','خلاصهٔ هفتهٔ تیم تماس',m,'از شنبه تا امروز ('+B.days+' روز). فلش‌ها = تغییر نسبت به همین '+B.days+' روز در هفتهٔ قبل. عکسش را برای مدیر بفرست.');
+ h+=rcard('rp-mgr','خلاصه هفته تیم تماس',m,'از شنبه تا امروز ('+B.days+' روز). فلش‌ها = تغییر نسبت به همین '+B.days+' روز در هفته قبل. عکسش را برای مدیر بفرست.');
  var o=B.ord.filter(function(r){return r.calls}),pos=[o[1],o[0],o[2]],ht=[118,160,88],pd='<div class="bd-pod">';
  pos.forEach(function(r,i){if(!r)return;pd+='<div class="bd-p"><div class="bd-nm">'+esc(bFirst(r.ex))+(r.rank===1?' 👑':'')+'</div><div class="bd-bar" style="height:'+ht[i]+'px;background:'+col(r)+'"><i>'+r.rank+'</i><s>'+r.score+' امتیاز</s></div></div>'});
  pd+='</div>'+bBadges(B,'');
- h+=rcard('rp-pod','رتبهٔ این هفته',pd,'فقط تو این رتبه‌بندی کامل را می‌بینی. کارشناس‌ها در اپ فقط قهرمان هفته و نشان‌ها را می‌بینند.');
+ h+=rcard('rp-pod','رتبه این هفته',pd,'فقط تو این رتبه‌بندی کامل را می‌بینی. کارشناس‌ها در اپ فقط قهرمان هفته و نشان‌ها را می‌بینند.');
  var mx=Math.max(1,Math.max.apply(null,B.L.map(function(r){return Math.max(r.conv,r.prev.conv)}))),cm='',tips='';
- B.L.forEach(function(r){cm+='<div class="bd-row"><b style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</b><div class="bd-tr" data-tip="'+esc(r.ex+' • این هفته '+r.conv+' تبدیل، همین روزهای هفتهٔ قبل '+r.prev.conv)+'"><i style="width:'+(r.conv*100/mx)+'%;background:'+col(r)+'"></i><u style="right:'+(r.prev.conv*100/mx)+'%"></u></div><span>'+r.conv+' '+bDelta(r.conv,r.prev.conv)+'</span></div>';
-  if(r.prev.conv-r.conv>=2)tips+='<li><b>'+esc(r.ex)+':</b> '+(r.prev.conv-r.conv)+' تبدیل کمتر از همین روزهای هفتهٔ قبل. پیشنهاد: این هفته جلسهٔ منتورینگ با او در اولویت باشد.</li>';
+ B.L.forEach(function(r){cm+='<div class="bd-row"><b style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</b><div class="bd-tr" data-tip="'+esc(r.ex+' • این هفته '+r.conv+' تبدیل، همین روزهای هفته قبل '+r.prev.conv)+'"><i style="width:'+(r.conv*100/mx)+'%;background:'+col(r)+'"></i><u style="right:'+(r.prev.conv*100/mx)+'%"></u></div><span>'+r.conv+' '+bDelta(r.conv,r.prev.conv)+'</span></div>';
+  if(r.prev.conv-r.conv>=2)tips+='<li><b>'+esc(r.ex)+':</b> '+(r.prev.conv-r.conv)+' تبدیل کمتر از همین روزهای هفته قبل. پیشنهاد: این هفته جلسه منتورینگ با او در اولویت باشد.</li>';
   else if(r.prev.calls>=20&&r.prev.ansR-r.ansR>=10)tips+='<li><b>'+esc(r.ex)+':</b> نرخ پاسخ '+(r.prev.ansR-r.ansR)+'% افت کرده. ساعت تماس‌ها را با او مرور کن.</li>'});
- h+=rcard('rp-cmp','هر کارشناس چقدر بهتر شده؟',cm+(tips?'<ul class="rp-tips bd-tips">'+tips+'</ul>':'<div class="rp-sub" style="margin:10px 0 0">افت قابل‌توجهی نسبت به هفتهٔ قبل نیست. 👌</div>'),'تبدیل‌ها • نوار = این هفته، خط سفید = همین روزهای هفتهٔ قبل');
+ h+=rcard('rp-cmp','هر کارشناس چقدر بهتر شده؟',cm+(tips?'<ul class="rp-tips bd-tips">'+tips+'</ul>':'<div class="rp-sub" style="margin:10px 0 0">افت قابل‌توجهی نسبت به هفته قبل نیست. 👌</div>'),'تبدیل‌ها • نوار = این هفته، خط سفید = همین روزهای هفته قبل');
  return h}
 var BOARD={at:0,busy:0,g:null};
 function boardLoad(){if(DEMO||BOARD.busy||!code||(BOARD.g&&Date.now()-BOARD.at<120000))return;BOARD.busy=1;
@@ -939,7 +939,7 @@ function motivHtml(){
  var S=[[20,'برنز','#b87333'],[40,'نقره','#c0c4cc'],[60,'طلا','#ffc21a'],[80,'هدف','#22c55e']],nx=null;
  o+='<div class="mo-card"><div class="mo-steps">';
  S.forEach(function(s){var ok=t.calls>=s[0];if(!ok&&!nx)nx=s;o+='<span class="mo-st'+(ok?' on':'')+'" style="--c:'+s[2]+'"><i>'+s[0]+'</i>'+s[1]+'</span>'});
- o+='</div><div class="mo-note">'+(nx?(nx[0]-t.calls)+' تماس دیگر تا نشان '+nx[1]:'🏆 همهٔ نشان‌های امروز را گرفتی')+' • پاسخ: '+t.ans+' از '+GOAL_ANS+'</div></div>';
+ o+='</div><div class="mo-note">'+(nx?(nx[0]-t.calls)+' تماس دیگر تا نشان '+nx[1]:'🏆 همه نشان‌های امروز را گرفتی')+' • پاسخ: '+t.ans+' از '+GOAL_ANS+'</div></div>';
  // هفته
  var days=weekDays(),wc=0,wa=0,dots='',streak=0,run=0;
  days.forEach(function(d){var k=jfull(d),s=dayStat(k),ok=s.calls>=DAILY_GOAL&&s.ans>=GOAL_ANS,isT=k===tk;wc+=s.calls;wa+=s.ans;
@@ -988,10 +988,10 @@ var RPL={today:'امروز',week:'این هفته (از شنبه)',month:'این
 function repLabel(){return RPL[REP.period]+(REP.tab==='all'?'':' • تب '+REP.tab)}
 function repHtml(){
  var h='<div class="rp-top"><div class="chips">'+[['today','امروز'],['week','این هفته'],['month','این ماه'],['all','کل']].map(function(x){return '<button class="chip" data-rp="'+x[0]+'" aria-pressed="'+(REP.period===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
- h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همهٔ تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
+ h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همه تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
  h+='<div class="rp-tools"><button class="rp-x" data-rr="1">⟳ به‌روزرسانی</button><button class="rp-x" data-rx="html" data-all="1">خروجی کل HTML</button><button class="rp-x" data-rx="png" data-all="1">عکس کل گزارش</button>'+(REP.at?'<span class="rp-sub">آخرین دریافت '+hhmm(new Date(REP.at))+'</span>':'')+'</div></div>';
  if(REP.err&&!REP.rows)return h+'<div class="empty">گزارش دریافت نشد: '+esc(REP.err)+'</div>';
- if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخهٔ گزارش 7</small></div>';
+ if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخه گزارش 8</small></div>';
  var S=repSum(),best=S.filter(function(r){return r.rank===1})[0],mxc=Math.max.apply(null,S.map(function(r){return r.calls}))||1;
  var col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
  h+='<div id="rp-body">';
@@ -1000,10 +1000,10 @@ function repHtml(){
  // بهترین
  var b='<div class="rp-best"><b>'+(best?esc(best.ex):'هنوز تماسی ثبت نشده')+'</b>'+(best?'<span>امتیاز <b>'+best.score+'</b> از 100</span>':'')+'</div>';
  S.slice().sort(function(a,c){return (a.rank||9)-(c.rank||9)}).forEach(function(r){b+=hbar((r.rank?r.rank+'. ':'')+r.ex.split(' ')[0],r.score,100,col(r),r.score+'/100',r.ex+': امتیاز '+r.score+' • تبدیل '+r.conv+' • نرخ تبدیل '+r.convR+'% • مؤثر '+r.eff+' • نرخ پاسخ '+r.ansR+'% • تماس '+r.calls)});
- b+='<ul class="rp-why">';[['conv','بیشترین تبدیل',''],['convR','بهترین نرخ تبدیل','%'],['eff','بیشترین مکالمهٔ مؤثر',''],['ansR','بهترین نرخ پاسخ','%'],['calls','بیشترین تماس',''],['links','بیشترین ارسال لینک',''],['tm','بیشترین زمان مکالمه (دقیقه)','']].forEach(function(m){var t=S.slice().sort(function(a,c){return c[m[0]]-a[m[0]]})[0];b+='<li><span>'+m[1]+':</span> '+(t&&t[m[0]]?'<b>'+esc(t.ex)+' ('+t[m[0]]+m[2]+')</b>':'—')+'</li>'});
- h+=rcard('rp-best','بهترین کارشناس • '+esc(repLabel()),b+'</ul>','امتیاز: تبدیل 30، نرخ تبدیل 20، مکالمهٔ مؤثر 20، نرخ پاسخ 15، تعداد تماس 15؛ هر مورد نسبت به بهترین کارشناس همین بازه.');
+ b+='<ul class="rp-why">';[['conv','بیشترین تبدیل',''],['convR','بهترین نرخ تبدیل','%'],['eff','بیشترین مکالمه مؤثر',''],['ansR','بهترین نرخ پاسخ','%'],['calls','بیشترین تماس',''],['links','بیشترین ارسال لینک',''],['tm','بیشترین زمان مکالمه (دقیقه)','']].forEach(function(m){var t=S.slice().sort(function(a,c){return c[m[0]]-a[m[0]]})[0];b+='<li><span>'+m[1]+':</span> '+(t&&t[m[0]]?'<b>'+esc(t.ex)+' ('+t[m[0]]+m[2]+')</b>':'—')+'</li>'});
+ h+=rcard('rp-best','بهترین کارشناس • '+esc(repLabel()),b+'</ul>','امتیاز: تبدیل 30، نرخ تبدیل 20، مکالمه مؤثر 20، نرخ پاسخ 15، تعداد تماس 15؛ هر مورد نسبت به بهترین کارشناس همین بازه.');
  // کارت هر کارشناس
- S.forEach(function(r,i){h+=rcard('rp-ex'+i,esc(r.ex)+' <small>رتبه '+(r.rank||'—')+' • امتیاز '+r.score+'</small>','<div class="rp-kv" style="--c:'+col(r)+'"><div><b>'+r.conv+'</b><span>تبدیل ('+r.convR+'%)</span></div><div><b>'+r.calls+'</b><span>تماس</span></div><div><b>'+r.ansR+'%</b><span>نرخ پاسخ</span></div><div><b>'+r.eff+'</b><span>مکالمهٔ مؤثر</span></div><div><b>'+r.links+'</b><span>ارسال لینک</span></div><div><b dir="ltr">'+r.talk+'</b><span>زمان مکالمه</span></div></div>')});
+ S.forEach(function(r,i){h+=rcard('rp-ex'+i,esc(r.ex)+' <small>رتبه '+(r.rank||'—')+' • امتیاز '+r.score+'</small>','<div class="rp-kv" style="--c:'+col(r)+'"><div><b>'+r.conv+'</b><span>تبدیل ('+r.convR+'%)</span></div><div><b>'+r.calls+'</b><span>تماس</span></div><div><b>'+r.ansR+'%</b><span>نرخ پاسخ</span></div><div><b>'+r.eff+'</b><span>مکالمه مؤثر</span></div><div><b>'+r.links+'</b><span>ارسال لینک</span></div><div><b dir="ltr">'+r.talk+'</b><span>زمان مکالمه</span></div></div>')});
  // چک‌لیست (برای نکته‌ها هم لازم است)
  var P=repR(),closed=function(r){return r.result==='ثبت نام انجام شد'||r.opened||r.result==='عدم تمایل'||r.status==='شماره اشتباه'||r.status==='تکرار'};
  var CK=S.map(function(s){var A=REP.rows.filter(function(r){return r.ex===s.ex&&P.tabOk(r)});return {ex:s.ex,overdue:A.filter(function(r){return r.nextDay&&r.nextDay<P.tk&&(!r.day||r.day<r.nextDay)&&!closed(r)}).length,noRes:s.R.filter(function(r){return r.status==='پاسخ داد'&&!r.result}).length,noMsg:s.R.filter(function(r){return (r.status==='بی پاسخ'||r.status==='اشغال یا خاموش')&&!r.msg}).length,noDate:A.filter(function(r){return !r.day&&(r.status||r.result)}).length}});
@@ -1015,15 +1015,15 @@ function repHtml(){
    if(r.rank===1)tip(1,r.ex,'بهترین کارشناس این بازه با امتیاز '+r.score+'.');
    if(r.calls<avg('calls')*.75)tip(0,r.ex,'تعداد تماس '+r.calls+'، کمتر از میانگین تیم ('+Math.round(avg('calls'))+'). حجم کار روزانه‌اش را بپرس.');
    if(r.ansR<avg('ansR')-8)tip(0,r.ex,'نرخ پاسخ '+r.ansR+'%، پایین‌تر از تیم ('+Math.round(avg('ansR'))+'%). ساعت تماس و پیام بعد از بی‌پاسخ را چک کن.');
-   if(r.ans>=5&&r.effR<avg('effR')-10)tip(0,r.ex,'فقط '+r.effR+'% پاسخ‌ها به مکالمهٔ مؤثر رسیده (تیم '+Math.round(avg('effR'))+'%). روی شروع مکالمه و پرزنت تمرین کنید.');
+   if(r.ans>=5&&r.effR<avg('effR')-10)tip(0,r.ex,'فقط '+r.effR+'% پاسخ‌ها به مکالمه مؤثر رسیده (تیم '+Math.round(avg('effR'))+'%). روی شروع مکالمه و پرزنت تمرین کنید.');
    if(r.links>=5&&r.convR<avg('convR')-2)tip(0,r.ex,'با '+r.links+' لینک، نرخ تبدیل '+r.convR+'% است (تیم '+Math.round(avg('convR'))+'%). پیگیری بعد از لینک را بررسی کن.');
    if(r.avg&&r.avg<avg('avg')*.7)tip(0,r.ex,'میانگین مکالمه '+r.avg+' دقیقه و از بقیه کوتاه‌تر. چند تماسش را با هم گوش کنید.');
    if(k.noRes>=5)tip(0,r.ex,k.noRes+' تماس «پاسخ داد» بدون نتیجه.');}
   if(k.overdue>=10)tip(0,r.ex,k.overdue+' پیگیری که موعدش گذشته.');
   if(k.noDate>=5)tip(0,r.ex,k.noDate+' تماس بدون تاریخ درست (در آمار شمرده نمی‌شود).')});
- h+=rcard('rp-tips','نکته‌ها برای صحبت با کارشناس‌ها','<ul class="rp-tips">'+(tips||'<li class="ok">نکتهٔ قابل‌توجهی نیست.</li>')+'</ul>');
+ h+=rcard('rp-tips','نکته‌ها برای صحبت با کارشناس‌ها','<ul class="rp-tips">'+(tips||'<li class="ok">نکته قابل‌توجهی نیست.</li>')+'</ul>');
  // قیف
- var f='';[['calls','تماس'],['ans','پاسخ داد'],['eff','مکالمهٔ مؤثر'],['links','ارسال لینک'],['conv','تبدیل']].forEach(function(s){f+='<div class="rp-hl">'+s[1]+'</div>';S.forEach(function(r){var p=r.calls?Math.round(r[s[0]]*100/r.calls):0;f+=hbar(r.ex.split(' ')[0],r[s[0]],mxc,col(r),s[0]==='calls'?String(r.calls):r[s[0]]+' ('+p+'%)',r.ex+' • '+s[1]+': '+r[s[0]]+(s[0]==='calls'?'':' ('+p+'% از '+r.calls+' تماس)'))})});
+ var f='';[['calls','تماس'],['ans','پاسخ داد'],['eff','مکالمه مؤثر'],['links','ارسال لینک'],['conv','تبدیل']].forEach(function(s){f+='<div class="rp-hl">'+s[1]+'</div>';S.forEach(function(r){var p=r.calls?Math.round(r[s[0]]*100/r.calls):0;f+=hbar(r.ex.split(' ')[0],r[s[0]],mxc,col(r),s[0]==='calls'?String(r.calls):r[s[0]]+' ('+p+'%)',r.ex+' • '+s[1]+': '+r[s[0]]+(s[0]==='calls'?'':' ('+p+'% از '+r.calls+' تماس)'))})});
  h+=rcard('rp-funnel','قیف تماس تا تبدیل',f,'روی هر ردیف بزن تا جزئیاتش را ببینی.');
  // روند
  var B=[];if(REP.period==='today'){for(var q=8;q<=21;q++)B.push({k:q,l:String(q)})}else if(REP.period==='week')B=weekDays().map(function(d){return {k:jfull(d),l:WD[d.getDay()]}});else if(REP.period==='month'){var ym=P.tk.slice(0,7),n=+P.tk.slice(8);for(var dd=1;dd<=n;dd++)B.push({k:ym+'/'+String(dd).padStart(2,'0'),l:String(dd)})}else{var fd=REP.rows.map(function(r){return r.day}).filter(Boolean).sort()[0];if(fd){var x=new Date();for(var g=0;g<200;g++){var kk=jfull(x);B.unshift({k:kk,l:(+kk.slice(8))+'/'+(+kk.slice(5,7))});if(kk<=fd)break;x.setDate(x.getDate()-1)}}}
@@ -1042,7 +1042,7 @@ function repHtml(){
  B.forEach(function(bk,i){var w=(W-ml-mr)/Math.max(1,B.length-1||1);sv+='<rect x="'+(X(i)-w/2)+'" y="0" width="'+w+'" height="'+H+'" fill="transparent" class="rp-hov" data-tip="'+esc((REP.period==='today'?'ساعت ':'')+(bk.grp?'میانگین روزانه '+bk.l+' تا '+bk.l2:bk.l)+' • '+S.map(function(r,j){return r.ex.split(' ')[0]+' '+series[j][i].c+' تماس، '+series[j][i].a+' پاسخ'}).join(' | '))+'"/>'});
  sv+='</svg>';
  var sm='<div class="rp-tsum">'+S.map(function(r,j){var s=series[j],tot=s.reduce(function(a,v){return a+v.c},0),act=s.filter(function(v){return v.c>0}).length,bi=0;s.forEach(function(v,i){if(v.c>s[bi].c)bi=i});var unit=REP.period==='today'?'ساعت':'روز';return '<div class="rp-tsi" style="--c:'+col(r)+'"><b>'+esc(r.ex.split(' ')[0])+'</b><strong>'+(act?Math.round(tot/act):0)+'</strong><span>میانگین هر '+unit+'</span><small>اوج '+(s.length?s[bi].c:0)+' • '+esc(B.length?(REP.period==='today'?'ساعت '+B[bi].l:B[bi].l):'—')+'</small></div>'}).join('')+'</div>';
- var tsub=(REP.period==='all'&&B.length&&B[0].grp?'هر نقطه میانگین روزانهٔ 6 روز کاری است. ':'')+(REP.period==='month'||REP.period==='all'?'روزهای بدون تماس حذف شده‌اند. ':'')+'روی نمودار بزن تا عدد هر کارشناس را ببینی.';
+ var tsub=(REP.period==='all'&&B.length&&B[0].grp?'هر نقطه میانگین روزانه 6 روز کاری است. ':'')+(REP.period==='month'||REP.period==='all'?'روزهای بدون تماس حذف شده‌اند. ':'')+'روی نمودار بزن تا عدد هر کارشناس را ببینی.';
  h+=rcard('rp-trend','روند تماس • '+esc(repLabel()),'<div class="rp-leg">'+S.map(function(r){return '<span><i style="background:'+col(r)+'"></i>'+esc(r.ex)+'</span>'}).join('')+'</div>'+sv+sm,tsub);
  // دایره‌ها
  var ST=Object.keys(STC),dn='<div class="rp-leg">'+ST.map(function(s){return '<span><i style="background:'+STC[s]+'"></i>'+(s==='شماره اشتباه'?'اشتباه یا تکراری':s)+'</span>'}).join('')+'</div><div class="rp-dn">';
