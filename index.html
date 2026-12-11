@@ -202,6 +202,30 @@ body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-
 .cal{display:inline-block;margin-top:8px;color:var(--blue);font-size:13px}
 .mini[data-go]{cursor:pointer}
 </style>
+<style>
+/* فاصله‌گذاری گزارش */
+.rp-top{gap:12px;margin-bottom:18px}
+.rp-card{padding:18px 16px;margin-bottom:16px}
+.rp-ch{margin-bottom:12px;row-gap:10px}
+.rp-ch>span,.rp-xb{display:inline-flex;gap:6px}
+.rp-x{padding:5px 12px}
+.rp-sub{margin-bottom:14px;line-height:1.9}
+.rp-best{margin:6px 0 14px}
+.rp-why{gap:9px;margin-top:16px;padding-top:14px;border-top:1px solid var(--ice2);line-height:1.7}
+.rp-hl{margin:18px 0 8px}
+.rp-hl:first-of-type{margin-top:6px}
+.rp-hr{grid-template-columns:56px 1fr 74px;gap:12px;min-height:32px}
+.rp-st{height:18px}
+.rp-kv{gap:16px 10px;padding-top:16px;margin-top:4px}
+.rp-kv span{margin-top:3px}
+.rp-tips{gap:14px}
+.rp-tips li{padding:4px 12px 4px 0}
+.rp-leg{gap:8px 16px;margin-bottom:14px}
+.rp-dn{gap:16px;margin-top:6px}
+.rp-tb th,.rp-tb td{padding:10px 6px}
+.rp-tb th{font-size:11px;line-height:1.6;vertical-align:bottom}
+.rp-tb td:first-child{white-space:nowrap}
+</style>
 <style>html.ios-app,html.ios-app body{height:100vh}</style>
 <script>if(window.navigator.standalone===true)document.documentElement.classList.add('ios-app')</script>
 </head>
@@ -803,7 +827,7 @@ function dayStat(key){var R=allRows().filter(function(l){return jd(l.callDate)==
 
 /* نوار بالای صفحه: دو حلقهٔ هدف امروز */
 function updSub(){
- if(experts.length&&!viewAs){var dn=allRows().filter(function(l){return isToday(l.callDate)}).length;$('sub').innerHTML='<span>گزارش سه کارشناس • برای دیدن صفحهٔ هر کارشناس از جعبهٔ پایین انتخاب کن</span>';return}
+ if(experts.length&&!viewAs){var dn=allRows().filter(function(l){return isToday(l.callDate)}).length;$('sub').innerHTML='<span>گزارش سه کارشناس</span>';return}
  var t=dayStat(jfull(new Date())),rc=Math.max(0,DAILY_GOAL-t.calls),ra=Math.max(0,GOAL_ANS-t.ans);
  var msg=(rc||ra)?('💪 '+(rc?rc+' تماس':'')+(rc&&ra?' و ':'')+(ra?ra+' پاسخ':'')+' دیگر تا هدف امروز'):'🏆 هدف امروز کامل شد، عالی!';
  $('sub').innerHTML='<div class="mo-h"><span class="mo-r">'+ring(t.calls,DAILY_GOAL,'var(--yellow)',28)+'<span><bdi dir="ltr"><b>'+t.calls+'</b>/'+DAILY_GOAL+'</bdi> تماس</span></span><span class="mo-r">'+ring(t.ans,GOAL_ANS,'#22c55e',28)+'<span><bdi dir="ltr"><b>'+t.ans+'</b>/'+GOAL_ANS+'</bdi> پاسخ</span></span></div><div class="mo-m">'+msg+' • '+leads.filter(isTodo).length+' مانده</div>';
@@ -914,7 +938,7 @@ function repHtml(){
  // روند
  var B=[];if(REP.period==='today'){for(var q=8;q<=21;q++)B.push({k:q,l:String(q)})}else if(REP.period==='week')B=weekDays().map(function(d){return {k:jfull(d),l:WD[d.getDay()]}});else if(REP.period==='month'){var ym=P.tk.slice(0,7),n=+P.tk.slice(8);for(var dd=1;dd<=n;dd++)B.push({k:ym+'/'+String(dd).padStart(2,'0'),l:String(dd)})}else{var fd=REP.rows.map(function(r){return r.day}).filter(Boolean).sort()[0];if(fd){var x=new Date();for(var g=0;g<200;g++){var kk=jfull(x);B.unshift({k:kk,l:(+kk.slice(8))+'/'+(+kk.slice(5,7))});if(kk<=fd)break;x.setDate(x.getDate()-1)}}}
  var series=S.map(function(r){return B.map(function(bk){var R=r.R.filter(function(z){return REP.period==='today'?z.min!=null&&Math.floor(z.min/60)===bk.k:z.day===bk.k});return {c:R.length,a:R.filter(function(z){return z.status==='پاسخ داد'}).length}})});
- var W=340,H=180,ml=26,mr=8,mt=10,mb=22,ymax=Math.max(1,Math.max.apply(null,series.map(function(s){return Math.max.apply(null,s.map(function(v){return v.c}))})));ymax=Math.ceil(ymax*1.1/5)*5||5;
+ var W=340,H=190,ml=30,mr=22,mt=14,mb=24,ymax=Math.max(1,Math.max.apply(null,series.map(function(s){return Math.max.apply(null,s.map(function(v){return v.c}))})));ymax=Math.ceil(ymax*1.1/5)*5||5;
  var X=function(i){return ml+(B.length<2?(W-ml-mr)/2:i*(W-ml-mr)/(B.length-1))},Y=function(v){return mt+(H-mt-mb)*(1-v/ymax)};
  var sv='<svg class="rp-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="روند تماس">';[0,.5,1].forEach(function(t){var v=Math.round(ymax*t);sv+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="rgba(160,170,190,.25)"/><text x="'+(ml-4)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>'});
  var step=Math.max(1,Math.ceil(B.length*30/(W-ml-mr)));B.forEach(function(bk,i){if(i%step===0||i===B.length-1)sv+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(bk.l)+'</text>'});
