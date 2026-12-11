@@ -211,6 +211,35 @@ body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-
 </style>
 <style>
 /* فاصله‌گذاری گزارش */
+.bd-k4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bd-k{border:1px solid var(--ice2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.bd-k b{font-size:24px;font-variant-numeric:tabular-nums}
+.bd-k span{font-size:11px;color:var(--mute)}
+.bd-d{font-style:normal;font-size:12px;font-weight:700;margin-top:2px}.bd-d.up{color:#22c55e}.bd-d.dn{color:#ef4444}.bd-d.eq{color:var(--mute);font-weight:400}
+.bd-star{margin-top:12px;display:flex;align-items:center;gap:10px;border:1px solid var(--c);border-radius:14px;padding:10px 12px;background:linear-gradient(270deg,color-mix(in srgb,var(--c) 20%,transparent),transparent)}
+.bd-star>i{font-style:normal;width:38px;height:38px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:800;color:#0c0d10}
+.bd-star b{font-size:14px;display:block}.bd-star small{font-size:11px;color:var(--mute)}
+.bd-pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:6px 0 4px}
+.bd-p{flex:1;max-width:100px;text-align:center}
+.bd-nm{font-size:13px;font-weight:700;margin-bottom:6px}
+.bd-bar{border-radius:14px 14px 4px 4px;display:flex;flex-direction:column;align-items:center;padding-top:10px;color:#0c0d10;font-weight:800}
+.bd-bar i{font-style:normal;font-size:26px;line-height:1.2}.bd-bar s{text-decoration:none;font-size:12px}
+.bd-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.bd-list span{font-size:12px;border:1px solid var(--ice2);border-radius:999px;padding:4px 11px;background:var(--ice)}
+.bd-list span.me{border-color:var(--yellow);color:var(--tx)}
+.bd-list b{font-weight:700}
+.bd-row{display:grid;grid-template-columns:56px 1fr 92px;gap:12px;align-items:center;min-height:34px;font-size:12px}
+.bd-row>span{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bd-tr{position:relative;height:12px;background:var(--ice2);border-radius:6px}
+.bd-tr i{position:absolute;top:0;right:0;height:100%;border-radius:6px}
+.bd-tr u{position:absolute;top:-4px;width:2px;height:20px;background:var(--tx);border-radius:2px;margin-right:-1px}
+.bd-tips{margin-top:14px}
+.bd-champ{margin-top:12px}
+.bd-ch{display:flex;align-items:center;gap:12px}
+.bd-crown{font-size:30px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,194,26,.25),rgba(255,138,0,.12));flex:none}
+.bd-ch small{display:block;font-size:12px;color:var(--mute)}.bd-ch b{font-size:16px}
+.bd-champ .bd-list{justify-content:flex-start}
+
 .rp-tsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .rp-tsi{border:1px solid var(--ice2);border-top:3px solid var(--c);border-radius:12px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .rp-tsi b{font-size:13px;color:var(--c)}
@@ -848,6 +877,50 @@ function updSub(){
 }
 
 /* بلوک انگیزشی تب «امروز» */
+/* ---------- رتبه و نشان‌های هفته (اپ کارشناس + گزارش مدیر) ---------- */
+var BEFF=['ارسال لینک','درحال بررسی','در حال پیگیری','ثبت نام انجام شد'];
+function bWeek(off){var w=weekDays(),s=new Date(w[0]);s.setDate(s.getDate()-7*off);var out=[];for(var i=0;i<7;i++){var x=new Date(s);x.setDate(s.getDate()+i);out.push(jfull(x))}if(!off){var tk=jfull(new Date());out=out.filter(function(k){return k<=tk})}return out}
+function bStats(rows,days){var R=rows.filter(function(r){return days.indexOf(r.day)>=0}),ans=R.filter(function(r){return r.status==='پاسخ داد'}),eff=ans.filter(function(r){return BEFF.indexOf(r.result)>=0}).length,conv=R.filter(function(r){return r.result==='ثبت نام انجام شد'||r.opened}).length,tm=R.reduce(function(s,r){return s+(r.mins||0)},0),p=function(a,b){return b?Math.round(a*100/b):0};return {calls:R.length,ans:ans.length,ansR:p(ans.length,R.length),eff:eff,conv:conv,convR:p(conv,R.length),tm:Math.round(tm)}}
+function bStreak(rows,all){var by={},team={};rows.forEach(function(r){if(!r.day)return;var o=by[r.day]||(by[r.day]={c:0,a:0});o.c++;if(r.status==='پاسخ داد')o.a++});all.forEach(function(r){if(r.day)team[r.day]=1});
+ var d=new Date(),n=0,tk=jfull(d);for(var i=0;i<45;i++){var k=jfull(d),o=by[k]||{c:0,a:0};if(o.c>=DAILY_GOAL&&o.a>=GOAL_ANS)n++;else if(!(k===tk||!team[k]))break;d.setDate(d.getDate()-1)}return n}
+function boardCalc(groups){var wk=bWeek(0),pw=bWeek(1).slice(0,wk.length),all=[].concat.apply([],groups.map(function(g){return g.rows}));
+ var L=groups.map(function(g){var s=bStats(g.rows,wk);s.ex=g.ex;s.prev=bStats(g.rows,pw);s.streak=bStreak(g.rows,all);return s});
+ var W={conv:30,convR:20,eff:20,ansR:15,calls:15},mx={};Object.keys(W).forEach(function(k){mx[k]=Math.max.apply(null,L.map(function(r){return r[k]}))});
+ L.forEach(function(r){r.score=Math.round(Object.keys(W).reduce(function(s,k){return s+(mx[k]?W[k]*r[k]/mx[k]:0)},0))});
+ var ord=L.slice().sort(function(a,b){return b.score-a.score||b.conv-a.conv||b.calls-a.calls});L.forEach(function(r){r.rank=r.calls?ord.indexOf(r)+1:0});
+ var bd=[],top=function(k,min,f){var c=L.filter(function(r){return r[k]>0&&r.calls>=min}).sort(function(a,b){return b[k]-a[k]})[0];if(c)bd.push({ex:c.ex,t:f(c)})};
+ L.forEach(function(r){if(r.streak>=2)bd.push({ex:r.ex,t:'🔥 '+r.streak+' روز پشت‌سرهم هدف'})});
+ top('calls',1,function(r){return '📞 بیشترین تماس ('+r.calls+')'});
+ top('tm',1,function(r){return '💬 طولانی‌ترین مکالمه ('+r.tm+' دقیقه)'});
+ top('conv',1,function(r){return '✅ بیشترین ثبت‌نام ('+r.conv+')'});
+ top('ansR',20,function(r){return '🎯 بهترین نرخ پاسخ ('+r.ansR+'%)'});
+ return {L:L,ord:ord,badges:bd,days:wk.length}}
+function bFirst(n){return String(n||'').split(' ')[0]}
+function bDelta(c,p,suf){var d=Math.round((c-p)*10)/10;return '<em class="bd-d '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'▲ ':d<0?'▼ ':'')+(d?Math.abs(d)+(suf||''):'بدون تغییر')+'</em>'}
+function bBadges(B,me){return '<div class="bd-list">'+B.badges.map(function(x){return '<span class="'+(x.ex===me?'me':'')+'"><b>'+esc(bFirst(x.ex))+':</b> '+esc(x.t)+'</span>'}).join('')+'</div>'}
+function mgrCards(B,col){
+ var sum=function(k,pv){return B.L.reduce(function(s,r){return s+(pv?r.prev[k]:r[k])},0)},pc=function(a,b){return b?Math.round(a*1000/b)/10:0};
+ var c=sum('calls'),pc_=sum('calls',1),a=sum('ans'),pa=sum('ans',1),v=sum('conv'),pv=sum('conv',1);
+ var w=B.ord[0]&&B.ord[0].calls?B.ord[0]:null,h='';
+ var k=function(val,lab,cur,prev,suf){return '<div class="bd-k"><b>'+val+'</b><span>'+lab+'</span>'+bDelta(cur,prev,suf)+'</div>'};
+ var m='<div class="bd-k4">'+k(c,'تماس کل',c,pc_)+k(pc(a,c)+'%','نرخ پاسخ',pc(a,c),pc(pa,pc_),'%')+k(v,'ثبت‌نام / تبدیل',v,pv)+k(pc(v,c)+'%','نرخ تبدیل',pc(v,c),pc(pv,pc_),'%')+'</div>';
+ if(w)m+='<div class="bd-star" style="--c:'+col(w)+'"><i>'+esc(bFirst(w.ex).charAt(0))+'</i><div><b>'+esc(w.ex)+' • کارشناس برتر هفته</b><small>'+w.conv+' تبدیل • نرخ پاسخ '+w.ansR+'% • امتیاز '+w.score+'</small></div></div>';
+ h+=rcard('rp-mgr','خلاصهٔ هفتهٔ تیم تماس',m,'از شنبه تا امروز ('+B.days+' روز). فلش‌ها = تغییر نسبت به همین '+B.days+' روز در هفتهٔ قبل. عکسش را برای مدیر بفرست.');
+ var o=B.ord.filter(function(r){return r.calls}),pos=[o[1],o[0],o[2]],ht=[118,160,88],pd='<div class="bd-pod">';
+ pos.forEach(function(r,i){if(!r)return;pd+='<div class="bd-p"><div class="bd-nm">'+esc(bFirst(r.ex))+(r.rank===1?' 👑':'')+'</div><div class="bd-bar" style="height:'+ht[i]+'px;background:'+col(r)+'"><i>'+r.rank+'</i><s>'+r.score+' امتیاز</s></div></div>'});
+ pd+='</div>'+bBadges(B,'');
+ h+=rcard('rp-pod','رتبهٔ این هفته',pd,'فقط تو این رتبه‌بندی کامل را می‌بینی. کارشناس‌ها در اپ فقط قهرمان هفته و نشان‌ها را می‌بینند.');
+ var mx=Math.max(1,Math.max.apply(null,B.L.map(function(r){return Math.max(r.conv,r.prev.conv)}))),cm='',tips='';
+ B.L.forEach(function(r){cm+='<div class="bd-row"><b style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</b><div class="bd-tr" data-tip="'+esc(r.ex+' • این هفته '+r.conv+' تبدیل، همین روزهای هفتهٔ قبل '+r.prev.conv)+'"><i style="width:'+(r.conv*100/mx)+'%;background:'+col(r)+'"></i><u style="right:'+(r.prev.conv*100/mx)+'%"></u></div><span>'+r.conv+' '+bDelta(r.conv,r.prev.conv)+'</span></div>';
+  if(r.prev.conv-r.conv>=2)tips+='<li><b>'+esc(r.ex)+':</b> '+(r.prev.conv-r.conv)+' تبدیل کمتر از همین روزهای هفتهٔ قبل. پیشنهاد: این هفته جلسهٔ منتورینگ با او در اولویت باشد.</li>';
+  else if(r.prev.calls>=20&&r.prev.ansR-r.ansR>=10)tips+='<li><b>'+esc(r.ex)+':</b> نرخ پاسخ '+(r.prev.ansR-r.ansR)+'% افت کرده. ساعت تماس‌ها را با او مرور کن.</li>'});
+ h+=rcard('rp-cmp','هر کارشناس چقدر بهتر شده؟',cm+(tips?'<ul class="rp-tips bd-tips">'+tips+'</ul>':'<div class="rp-sub" style="margin:10px 0 0">افت قابل‌توجهی نسبت به هفتهٔ قبل نیست. 👌</div>'),'تبدیل‌ها • نوار = این هفته، خط سفید = همین روزهای هفتهٔ قبل');
+ return h}
+var BOARD={at:0,busy:0,g:null};
+function boardLoad(){if(DEMO||BOARD.busy||!code||(BOARD.g&&Date.now()-BOARD.at<120000))return;BOARD.busy=1;
+ api({action:'board'}).then(function(r){BOARD.busy=0;if(!r||!r.ok||!r.board)return;BOARD.g=r.board.map(function(b){return {ex:NAMES[b.name]||b.name,rows:b.rows.map(function(x){return {day:jd(x.d),status:x.status||'',result:x.result||'',mins:rMins(x.dur||''),opened:!!x.opened}})}});BOARD.at=Date.now();if(tab==='today')softRender()}).catch(function(){BOARD.busy=0})}
+function champHtml(){boardLoad();if(!BOARD.g)return '';var B=boardCalc(BOARD.g),w=B.ord[0];if(!w||!w.calls)return '';var me=NAMES[expert]||expert,mine=w.ex===me;
+ return '<div class="mo-card bd-champ"><div class="bd-ch"><span class="bd-crown">👑</span><div><small>قهرمان این هفته</small><b>'+(mine?'تو قهرمان این هفته‌ای! 🎉':esc(w.ex))+'</b></div></div>'+bBadges(B,me)+'<div class="mo-note">از شنبه حساب می‌شود و هر هفته از صفر شروع می‌شود.</div></div>'}
 function motivHtml(){
  var now=new Date(),tk=jfull(now),t=dayStat(tk),h=now.getHours()+now.getMinutes()/60;
  var frac=Math.max(0,Math.min(1,(h-DAY_H0)/(DAY_H1-DAY_H0))),exp=Math.round(DAILY_GOAL*frac);
@@ -874,6 +947,7 @@ function motivHtml(){
   dots+='<span class="mo-d'+(ok?' ok':isT?' now':s.calls?' low':'')+'" data-tip="'+esc(WD[d.getDay()]+': '+s.calls+' تماس، '+s.ans+' پاسخ')+'"><i>'+(ok?'✓':s.calls||'')+'</i>'+(isT?'امروز':WD[d.getDay()])+'</span>'});
  streak=run;var wg=DAILY_GOAL*WORK_DAYS,wp=Math.min(100,Math.round(wc*100/wg));
  o+='<div class="mo-card"><div class="mo-row"><b>این هفته</b><span>'+wc+' از '+wg+' تماس • '+wp+'%</span></div><div class="mo-bar"><i style="width:'+wp+'%"></i></div><div class="mo-days">'+dots+'</div><div class="mo-note">✓ یعنی هدف '+DAILY_GOAL+' تماس و '+GOAL_ANS+' پاسخ آن روز کامل شده'+(streak>1?' • 🔥 '+streak+' روز پشت سر هم':'')+'</div></div>';
+ o+=champHtml();
  return o+'</div>';
 }
 
@@ -917,10 +991,12 @@ function repHtml(){
  h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همهٔ تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
  h+='<div class="rp-tools"><button class="rp-x" data-rr="1">⟳ به‌روزرسانی</button><button class="rp-x" data-rx="html" data-all="1">خروجی کل HTML</button><button class="rp-x" data-rx="png" data-all="1">عکس کل گزارش</button>'+(REP.at?'<span class="rp-sub">آخرین دریافت '+hhmm(new Date(REP.at))+'</span>':'')+'</div></div>';
  if(REP.err&&!REP.rows)return h+'<div class="empty">گزارش دریافت نشد: '+esc(REP.err)+'</div>';
- if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخهٔ گزارش 5</small></div>';
+ if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخهٔ گزارش 6</small></div>';
  var S=repSum(),best=S.filter(function(r){return r.rank===1})[0],mxc=Math.max.apply(null,S.map(function(r){return r.calls}))||1;
  var col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
  h+='<div id="rp-body">';
+ var BD=boardCalc(experts.map(function(e){var ex=repName(e);return {ex:ex,rows:REP.rows.filter(function(r){return r.ex===ex})}}));
+ h+=mgrCards(BD,col);
  // بهترین
  var b='<div class="rp-best"><b>'+(best?esc(best.ex):'هنوز تماسی ثبت نشده')+'</b>'+(best?'<span>امتیاز <b>'+best.score+'</b> از 100</span>':'')+'</div>';
  S.slice().sort(function(a,c){return (a.rank||9)-(c.rank||9)}).forEach(function(r){b+=hbar((r.rank?r.rank+'. ':'')+r.ex.split(' ')[0],r.score,100,col(r),r.score+'/100',r.ex+': امتیاز '+r.score+' • تبدیل '+r.conv+' • نرخ تبدیل '+r.convR+'% • مؤثر '+r.eff+' • نرخ پاسخ '+r.ansR+'% • تماس '+r.calls)});
