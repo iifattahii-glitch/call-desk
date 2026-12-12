@@ -883,8 +883,8 @@ function bWeek(off){var w=weekDays(),s=new Date(w[0]);s.setDate(s.getDate()-7*of
 function bStats(rows,days){var R=rows.filter(function(r){return days.indexOf(r.day)>=0}),ans=R.filter(function(r){return r.status==='پاسخ داد'}),eff=ans.filter(function(r){return BEFF.indexOf(r.result)>=0}).length,conv=R.filter(function(r){return r.result==='ثبت نام انجام شد'||r.opened}).length,tm=R.reduce(function(s,r){return s+(r.mins||0)},0),p=function(a,b){return b?Math.round(a*100/b):0};return {calls:R.length,ans:ans.length,ansR:p(ans.length,R.length),eff:eff,conv:conv,convR:p(conv,R.length),tm:Math.round(tm)}}
 function bStreak(rows,all){var by={},team={};rows.forEach(function(r){if(!r.day)return;var o=by[r.day]||(by[r.day]={c:0,a:0});o.c++;if(r.status==='پاسخ داد')o.a++});all.forEach(function(r){if(r.day)team[r.day]=1});
  var d=new Date(),n=0,tk=jfull(d);for(var i=0;i<45;i++){var k=jfull(d),o=by[k]||{c:0,a:0};if(o.c>=DAILY_GOAL&&o.a>=GOAL_ANS)n++;else if(!(k===tk||!team[k]))break;d.setDate(d.getDate()-1)}return n}
-function boardCalc(groups){var wk=bWeek(0),pw=bWeek(1).slice(0,wk.length),all=[].concat.apply([],groups.map(function(g){return g.rows}));
- var L=groups.map(function(g){var s=bStats(g.rows,wk);s.ex=g.ex;s.prev=bStats(g.rows,pw);s.streak=bStreak(g.rows,all);return s});
+function boardCalc(groups,off){off=off||0;var wk=bWeek(off),pw=bWeek(off+1).slice(0,wk.length),all=[].concat.apply([],groups.map(function(g){return g.rows}));
+ var L=groups.map(function(g){var s=bStats(g.rows,wk);s.ex=g.ex;s.prev=bStats(g.rows,pw);s.streak=off?0:bStreak(g.rows,all);return s});
  var W={conv:30,convR:20,eff:20,ansR:15,calls:15},mx={};Object.keys(W).forEach(function(k){mx[k]=Math.max.apply(null,L.map(function(r){return r[k]}))});
  L.forEach(function(r){r.score=Math.round(Object.keys(W).reduce(function(s,k){return s+(mx[k]?W[k]*r[k]/mx[k]:0)},0))});
  var ord=L.slice().sort(function(a,b){return b.score-a.score||b.conv-a.conv||b.calls-a.calls});L.forEach(function(r){r.rank=r.calls?ord.indexOf(r)+1:0});
@@ -894,27 +894,28 @@ function boardCalc(groups){var wk=bWeek(0),pw=bWeek(1).slice(0,wk.length),all=[]
  top('tm',1,function(r){return '💬 طولانی‌ترین مکالمه ('+r.tm+' دقیقه)'});
  top('conv',1,function(r){return '✅ بیشترین ثبت‌نام ('+r.conv+')'});
  top('ansR',20,function(r){return '🎯 بهترین نرخ پاسخ ('+r.ansR+'%)'});
- return {L:L,ord:ord,badges:bd,days:wk.length}}
+ return {L:L,ord:ord,badges:bd,days:wk.length,off:off}}
 function bFirst(n){return String(n||'').split(' ')[0]}
 function bDelta(c,p,suf){var d=Math.round((c-p)*10)/10;return '<em class="bd-d '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'▲ ':d<0?'▼ ':'')+(d?Math.abs(d)+(suf||''):'بدون تغییر')+'</em>'}
 function bBadges(B,me){return '<div class="bd-list">'+B.badges.map(function(x){return '<span class="'+(x.ex===me?'me':'')+'"><b>'+esc(bFirst(x.ex))+':</b> '+esc(x.t)+'</span>'}).join('')+'</div>'}
 function mgrCards(B,col){
+ var off=B.off,nm=off?RPL['prev'+off]:'این هفته',pn=off?'هفته پیش از آن':'همین روزهای هفته قبل';
  var sum=function(k,pv){return B.L.reduce(function(s,r){return s+(pv?r.prev[k]:r[k])},0)},pc=function(a,b){return b?Math.round(a*1000/b)/10:0};
  var c=sum('calls'),pc_=sum('calls',1),a=sum('ans'),pa=sum('ans',1),v=sum('conv'),pv=sum('conv',1);
  var w=B.ord[0]&&B.ord[0].calls?B.ord[0]:null,h='';
  var k=function(val,lab,cur,prev,suf){return '<div class="bd-k"><b>'+val+'</b><span>'+lab+'</span>'+bDelta(cur,prev,suf)+'</div>'};
  var m='<div class="bd-k4">'+k(c,'تماس کل',c,pc_)+k(pc(a,c)+'%','نرخ پاسخ',pc(a,c),pc(pa,pc_),'%')+k(v,'ثبت‌نام / تبدیل',v,pv)+k(pc(v,c)+'%','نرخ تبدیل',pc(v,c),pc(pv,pc_),'%')+'</div>';
- if(w)m+='<div class="bd-star" style="--c:'+col(w)+'"><i>'+esc(bFirst(w.ex).charAt(0))+'</i><div><b>'+esc(w.ex)+' • کارشناس برتر هفته</b><small>'+w.conv+' تبدیل • نرخ پاسخ '+w.ansR+'% • امتیاز '+w.score+'</small></div></div>';
- h+=rcard('rp-mgr','خلاصه هفته تیم تماس',m,'از شنبه تا امروز ('+B.days+' روز). فلش‌ها = تغییر نسبت به همین '+B.days+' روز در هفته قبل. عکسش را برای مدیر بفرست.');
+ if(w)m+='<div class="bd-star" style="--c:'+col(w)+'"><i>'+esc(bFirst(w.ex).charAt(0))+'</i><div><b>'+esc(w.ex)+' • کارشناس برتر '+(off?nm:'هفته')+'</b><small>'+w.conv+' تبدیل • نرخ پاسخ '+w.ansR+'% • امتیاز '+w.score+'</small></div></div>';
+ h+=rcard('rp-mgr',off?'خلاصه '+nm+' تیم تماس':'خلاصه هفته تیم تماس',m,(off?offRange(off)+'. فلش‌ها = تغییر نسبت به هفته پیش از آن.':'از شنبه تا امروز ('+B.days+' روز). فلش‌ها = تغییر نسبت به همین '+B.days+' روز در هفته قبل.')+' عکسش را برای مدیر بفرست.');
  var o=B.ord.filter(function(r){return r.calls}),pos=[o[1],o[0],o[2]],ht=[118,160,88],pd='<div class="bd-pod">';
  pos.forEach(function(r,i){if(!r)return;pd+='<div class="bd-p"><div class="bd-nm">'+esc(bFirst(r.ex))+(r.rank===1?' 👑':'')+'</div><div class="bd-bar" style="height:'+ht[i]+'px;background:'+col(r)+'"><i>'+r.rank+'</i><s>'+r.score+' امتیاز</s></div></div>'});
  pd+='</div>'+bBadges(B,'');
- h+=rcard('rp-pod','رتبه این هفته',pd,'فقط تو این رتبه‌بندی کامل را می‌بینی. کارشناس‌ها در اپ فقط قهرمان هفته و نشان‌ها را می‌بینند.');
+ h+=rcard('rp-pod','رتبه '+nm,pd,'فقط تو این رتبه‌بندی کامل را می‌بینی. کارشناس‌ها در اپ فقط قهرمان هفته و نشان‌ها را می‌بینند.');
  var mx=Math.max(1,Math.max.apply(null,B.L.map(function(r){return Math.max(r.conv,r.prev.conv)}))),cm='',tips='';
- B.L.forEach(function(r){cm+='<div class="bd-row"><b style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</b><div class="bd-tr" data-tip="'+esc(r.ex+' • این هفته '+r.conv+' تبدیل، همین روزهای هفته قبل '+r.prev.conv)+'"><i style="width:'+(r.conv*100/mx)+'%;background:'+col(r)+'"></i><u style="right:'+(r.prev.conv*100/mx)+'%"></u></div><span>'+r.conv+' '+bDelta(r.conv,r.prev.conv)+'</span></div>';
-  if(r.prev.conv-r.conv>=2)tips+='<li><b>'+esc(r.ex)+':</b> '+(r.prev.conv-r.conv)+' تبدیل کمتر از همین روزهای هفته قبل. پیشنهاد: این هفته جلسه منتورینگ با او در اولویت باشد.</li>';
+ B.L.forEach(function(r){cm+='<div class="bd-row"><b style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</b><div class="bd-tr" data-tip="'+esc(r.ex+' • '+nm+' '+r.conv+' تبدیل، '+pn+' '+r.prev.conv)+'"><i style="width:'+(r.conv*100/mx)+'%;background:'+col(r)+'"></i><u style="right:'+(r.prev.conv*100/mx)+'%"></u></div><span>'+r.conv+' '+bDelta(r.conv,r.prev.conv)+'</span></div>';
+  if(r.prev.conv-r.conv>=2)tips+='<li><b>'+esc(r.ex)+':</b> '+(r.prev.conv-r.conv)+' تبدیل کمتر از '+pn+'. پیشنهاد: این هفته جلسه منتورینگ با او در اولویت باشد.</li>';
   else if(r.prev.calls>=20&&r.prev.ansR-r.ansR>=10)tips+='<li><b>'+esc(r.ex)+':</b> نرخ پاسخ '+(r.prev.ansR-r.ansR)+'% افت کرده. ساعت تماس‌ها را با او مرور کن.</li>'});
- h+=rcard('rp-cmp','هر کارشناس چقدر بهتر شده؟',cm+(tips?'<ul class="rp-tips bd-tips">'+tips+'</ul>':'<div class="rp-sub" style="margin:10px 0 0">افت قابل‌توجهی نسبت به هفته قبل نیست. 👌</div>'),'تبدیل‌ها • نوار = این هفته، خط سفید = همین روزهای هفته قبل');
+ h+=rcard('rp-cmp','هر کارشناس چقدر بهتر شده؟',cm+(tips?'<ul class="rp-tips bd-tips">'+tips+'</ul>':'<div class="rp-sub" style="margin:10px 0 0">افت قابل‌توجهی نسبت به '+(off?'هفته پیش از آن':'هفته قبل')+' نیست. 👌</div>'),'تبدیل‌ها • نوار = '+nm+'، خط سفید = '+pn);
  return h}
 var BOARD={at:0,busy:0,g:null};
 function boardLoad(){if(DEMO||BOARD.busy||!code||(BOARD.g&&Date.now()-BOARD.at<120000))return;BOARD.busy=1;
@@ -971,7 +972,7 @@ function repLoad(force){
   REP.rows=[].concat.apply([],all);var ts={};REP.rows.forEach(function(r){ts[r.tab]=1});REP.tabs=Object.keys(ts);REP.at=Date.now();REP.busy=0;if(tab==='report')softRender();
  }).catch(function(e){REP.busy=0;REP.err=String(e&&e.message||e);if(tab==='report')render()});
 }
-function repR(){var tk=jfull(new Date()),wk=weekDays().map(jfull),p=REP.period,t=REP.tab;return {tk:tk,wk:wk,inP:function(d){return !!d&&(p==='all'||(p==='today'?d===tk:p==='month'?d.slice(0,7)===tk.slice(0,7):wk.indexOf(d)>=0))},tabOk:function(r){return t==='all'||r.tab===t}}}
+function repR(){var tk=jfull(new Date()),p=REP.period,wk=RPOFF[p]?bWeek(RPOFF[p]):weekDays().map(jfull),t=REP.tab;return {tk:tk,wk:wk,inP:function(d){return !!d&&(p==='all'||(p==='today'?d===tk:p==='month'?d.slice(0,7)===tk.slice(0,7):wk.indexOf(d)>=0))},tabOk:function(r){return t==='all'||r.tab===t}}}
 function repSum(){
  var P=repR(),EFF=['ارسال لینک','درحال بررسی','در حال پیگیری','ثبت نام انجام شد'],pct=function(a,b){return b?Math.round(a*100/b):0};
  var rows=experts.map(function(e){var ex=repName(e),R=REP.rows.filter(function(r){return r.ex===ex&&P.tabOk(r)&&P.inP(r.day)}),ans=R.filter(function(r){return r.status==='پاسخ داد'}),eff=ans.filter(function(r){return EFF.indexOf(r.result)>=0}).length,conv=R.filter(function(r){return r.result==='ثبت نام انجام شد'||r.opened}).length,tm=R.reduce(function(s,r){return s+r.mins},0),at=ans.filter(function(r){return r.mins>0});
@@ -984,18 +985,21 @@ function repSum(){
 function rcard(id,title,body,sub){return '<section class="rp-card" id="'+id+'"><div class="rp-ch"><b>'+title+'</b><span class="rp-xb"><button class="rp-x" data-rx="html">HTML</button><button class="rp-x" data-rx="png">عکس</button></span></div>'+(sub?'<div class="rp-sub">'+sub+'</div>':'')+body+'</section>'}
 function hbar(name,val,max,col,txt,tip){return '<div class="rp-hr" data-tip="'+esc(tip)+'"><span class="rp-hn">'+esc(name)+'</span><span class="rp-ht"><i style="width:'+(max?val*100/max:0)+'%;background:'+col+'"></i></span><span class="rp-hv" dir="ltr">'+esc(txt)+'</span></div>'}
 function arc(cx,cy,r0,r1,a0,a1){var L=a1-a0>Math.PI?1:0,p=function(r,a){return (cx+r*Math.sin(a)).toFixed(2)+' '+(cy-r*Math.cos(a)).toFixed(2)};return 'M'+p(r1,a0)+'A'+r1+' '+r1+' 0 '+L+' 1 '+p(r1,a1)+'L'+p(r0,a1)+'A'+r0+' '+r0+' 0 '+L+' 0 '+p(r0,a0)+'Z'}
-var RPL={today:'امروز',week:'این هفته (از شنبه)',month:'این ماه',all:'کل'};
-function repLabel(){return RPL[REP.period]+(REP.tab==='all'?'':' • تب '+REP.tab)}
+var RPL={today:'امروز',week:'این هفته (از شنبه)',prev1:'هفته قبل',prev2:'2 هفته قبل',month:'این ماه',all:'کل'};
+var RPOFF={prev1:1,prev2:2};
+function offDates(off){var s=weekDays()[0],out=[];for(var i=0;i<7;i++){var x=new Date(s);x.setDate(s.getDate()-7*off+i);out.push(x)}return out}
+function offRange(off){var w=offDates(off);return 'شنبه '+jshort(w[0])+' تا جمعه '+jshort(w[6])}
+function repLabel(){return RPL[REP.period]+(RPOFF[REP.period]?' ('+offRange(RPOFF[REP.period])+')':'')+(REP.tab==='all'?'':' • تب '+REP.tab)}
 function repHtml(){
- var h='<div class="rp-top"><div class="chips">'+[['today','امروز'],['week','این هفته'],['month','این ماه'],['all','کل']].map(function(x){return '<button class="chip" data-rp="'+x[0]+'" aria-pressed="'+(REP.period===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
+ var h='<div class="rp-top"><div class="chips">'+[['today','امروز'],['week','این هفته'],['prev1','هفته قبل'],['prev2','2 هفته قبل'],['month','این ماه'],['all','کل']].map(function(x){return '<button class="chip" data-rp="'+x[0]+'" aria-pressed="'+(REP.period===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
  h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همه تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
  h+='<div class="rp-tools"><button class="rp-x" data-rr="1">⟳ به‌روزرسانی</button><button class="rp-x" data-rx="html" data-all="1">خروجی کل HTML</button><button class="rp-x" data-rx="png" data-all="1">عکس کل گزارش</button>'+(REP.at?'<span class="rp-sub">آخرین دریافت '+hhmm(new Date(REP.at))+'</span>':'')+'</div></div>';
  if(REP.err&&!REP.rows)return h+'<div class="empty">گزارش دریافت نشد: '+esc(REP.err)+'</div>';
- if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخه گزارش 8</small></div>';
+ if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخه گزارش 9</small></div>';
  var S=repSum(),best=S.filter(function(r){return r.rank===1})[0],mxc=Math.max.apply(null,S.map(function(r){return r.calls}))||1;
  var col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
  h+='<div id="rp-body">';
- var BD=boardCalc(experts.map(function(e){var ex=repName(e);return {ex:ex,rows:REP.rows.filter(function(r){return r.ex===ex})}}));
+ var BD=boardCalc(experts.map(function(e){var ex=repName(e);return {ex:ex,rows:REP.rows.filter(function(r){return r.ex===ex})}}),RPOFF[REP.period]||0);
  h+=mgrCards(BD,col);
  // بهترین
  var b='<div class="rp-best"><b>'+(best?esc(best.ex):'هنوز تماسی ثبت نشده')+'</b>'+(best?'<span>امتیاز <b>'+best.score+'</b> از 100</span>':'')+'</div>';
@@ -1026,7 +1030,7 @@ function repHtml(){
  var f='';[['calls','تماس'],['ans','پاسخ داد'],['eff','مکالمه مؤثر'],['links','ارسال لینک'],['conv','تبدیل']].forEach(function(s){f+='<div class="rp-hl">'+s[1]+'</div>';S.forEach(function(r){var p=r.calls?Math.round(r[s[0]]*100/r.calls):0;f+=hbar(r.ex.split(' ')[0],r[s[0]],mxc,col(r),s[0]==='calls'?String(r.calls):r[s[0]]+' ('+p+'%)',r.ex+' • '+s[1]+': '+r[s[0]]+(s[0]==='calls'?'':' ('+p+'% از '+r.calls+' تماس)'))})});
  h+=rcard('rp-funnel','قیف تماس تا تبدیل',f,'روی هر ردیف بزن تا جزئیاتش را ببینی.');
  // روند
- var B=[];if(REP.period==='today'){for(var q=8;q<=21;q++)B.push({k:q,l:String(q)})}else if(REP.period==='week')B=weekDays().map(function(d){return {k:jfull(d),l:WD[d.getDay()]}});else if(REP.period==='month'){var ym=P.tk.slice(0,7),n=+P.tk.slice(8);for(var dd=1;dd<=n;dd++)B.push({k:ym+'/'+String(dd).padStart(2,'0'),l:String(dd)})}else{var fd=REP.rows.map(function(r){return r.day}).filter(Boolean).sort()[0];if(fd){var x=new Date();for(var g=0;g<200;g++){var kk=jfull(x);B.unshift({k:kk,l:(+kk.slice(8))+'/'+(+kk.slice(5,7))});if(kk<=fd)break;x.setDate(x.getDate()-1)}}}
+ var B=[];if(REP.period==='today'){for(var q=8;q<=21;q++)B.push({k:q,l:String(q)})}else if(REP.period==='week'||RPOFF[REP.period])B=(RPOFF[REP.period]?offDates(RPOFF[REP.period]):weekDays()).map(function(d){return {k:jfull(d),l:WD[d.getDay()]}});else if(REP.period==='month'){var ym=P.tk.slice(0,7),n=+P.tk.slice(8);for(var dd=1;dd<=n;dd++)B.push({k:ym+'/'+String(dd).padStart(2,'0'),l:String(dd)})}else{var fd=REP.rows.map(function(r){return r.day}).filter(Boolean).sort()[0];if(fd){var x=new Date();for(var g=0;g<200;g++){var kk=jfull(x);B.unshift({k:kk,l:(+kk.slice(8))+'/'+(+kk.slice(5,7))});if(kk<=fd)break;x.setDate(x.getDate()-1)}}}
  var series=S.map(function(r){return B.map(function(bk){var R=r.R.filter(function(z){return REP.period==='today'?z.min!=null&&Math.floor(z.min/60)===bk.k:z.day===bk.k});return {c:R.length,a:R.filter(function(z){return z.status==='پاسخ داد'}).length}})});
  if(REP.period==='month'||REP.period==='all'){var keep=B.map(function(bk,i){return series.some(function(s){return s[i].c>0})});B=B.filter(function(b,i){return keep[i]});series=series.map(function(s){return s.filter(function(v,i){return keep[i]})})}
  if(REP.period==='all'&&B.length>24){var GB=[],GS=series.map(function(){return []});for(var gi=0;gi<B.length;gi+=6){var sl=B.slice(gi,gi+6);GB.push({k:sl[0].k,l:sl[0].l,l2:sl[sl.length-1].l,grp:sl.length});series.forEach(function(s,j){var part=s.slice(gi,gi+6);GS[j].push({c:Math.round(part.reduce(function(a,v){return a+v.c},0)/part.length),a:Math.round(part.reduce(function(a,v){return a+v.a},0)/part.length)})})}B=GB;series=GS}
