@@ -355,6 +355,14 @@ function jp(v){
 }
 function jd(v){var p=jp(v);return p?p.d:''}
 function isToday(v){return jd(v)===jfull(new Date())}
+/* تاریخ ثبت شماره (ستون E شیت) به‌همراه فاصله‌اش تا امروز */
+function regText(l){
+ var raw=String(l.reg||'').trim();if(!raw)return '';
+ var x=jd(raw);if(!x)return 'ثبت: '+raw;
+ var q=x.split('/'),t=(+q[2])+' '+MONTHS[+q[1]-1];
+ for(var i=0;i<=400;i++){if(plusJ(-i)===x){t+=i===0?' (امروز)':i===1?' (دیروز)':' ('+i+' روز پیش)';break}}
+ return 'ثبت: '+t;
+}
 function p10(p){return digits(enD(p)).slice(-10)}
 /* در صفحه مدیر (welcom II) همه لول 2 هستند و باید در لیست تماس بمانند */
 function isConv(l){return !!l.opened||l.result==='ثبت نام انجام شد'||(!(experts.length&&!viewAs)&&/سطح ?[2۲]|واریز/.test(l.stage||''))}
@@ -383,7 +391,7 @@ var SAMPLE=[['محمدرضا نمونه','09120000101','','ارسال شماره
 var SL=[['iman-pv','ig-pv'],['ali','ig'],['soleimani','bitfa'],['iman','ig'],['forex farsi-pv','ig-pv'],['iman','ig'],['ali','ig'],['iman','ig'],['iman','ig'],['iman','ig']];
 var SC=['200–500','','100–200','بالای 1000','','زیر 100','','','500–1000',''];
 function seed(){return SAMPLE.map(function(s,i){return norm({row:i+3,name:s[0],phone:s[1],tg:s[2],stage:s[3],hot:!!s[4],landing:SL[i][0],source:SL[i][1],capital:SC[i],nextJ:i===5?jfull(new Date()):''})})}
-function norm(l){var d={name:'',phone:'',tg:'',stage:'',hot:false,tries:0,status:'',result:'',reason:'',interest:'',broker:'',capital:'',msg:'',dur:'',nextJ:'',opened:false,note:'',followNote:'',callDate:'',callTime:'',startTs:''};for(var k in d)if(l[k]==null)l[k]=d[k];if(l.nextRaw==null)l.nextRaw=l.nextJ;var p=jp(l.nextRaw);l.nextJ=p?p.d:'';l.nextT=p?p.t:'';l.tries=Number(enD(l.tries))||0;if(!l.tries&&(l.status||l.result||jp(l.callDate)))l.tries=1;return l}
+function norm(l){var d={name:'',phone:'',tg:'',stage:'',hot:false,tries:0,status:'',result:'',reason:'',interest:'',broker:'',capital:'',msg:'',dur:'',nextJ:'',opened:false,note:'',followNote:'',callDate:'',callTime:'',startTs:'',reg:''};for(var k in d)if(l[k]==null)l[k]=d[k];if(l.nextRaw==null)l.nextRaw=l.nextJ;var p=jp(l.nextRaw);l.nextJ=p?p.d:'';l.nextT=p?p.t:'';l.tries=Number(enD(l.tries))||0;if(!l.tries&&(l.status||l.result||jp(l.callDate)))l.tries=1;return l}
 leads=sget('ca-leads',[]);if(DEMO&&!leads.length)leads=seed();
 
 var _dev='';
@@ -463,7 +471,7 @@ function card(l,i){
  var nm=l.name||'بدون نام',fr=isForeign(l.phone),p=pinfo(l);
  var btn=fr?'<a class="callbtn wa" href="'+esc(waLink(l.phone))+'" target="_blank" rel="noopener" data-call="'+l.row+'" aria-label="واتساپ '+esc(nm)+'">'+IC.chat+'</a>'
   :'<a class="callbtn" target="_blank" rel="noopener" href="tel:'+esc(localIR(l.phone))+'" data-call="'+l.row+'" aria-label="تماس با '+esc(nm)+'">'+IC.phone+'</a>';
- var meta=[];if(l.capital)meta.push('سرمایه: <bdi dir="ltr">'+esc(l.capital)+'</bdi>');if(l.tries)meta.push(l.tries+' تلاش');if(jd(l.callDate))meta.push('آخرین: '+esc(l.callDate)+(l.callTime?' '+esc(l.callTime):''));if(l.nextJ&&!closed(l))meta.push('پیگیری: <bdi dir="ltr">'+esc(l.nextJ.slice(5)+(l.nextT?' '+l.nextT:''))+'</bdi>');var pc=!l.tries&&prevCall(l);if(pc)meta.push('⚠️ قبلاً در «'+esc(pc)+'» تماس گرفته شده');if(isConv(l))meta.push(ourConv(l)?'✅ تبدیل (ثبت ما)':'✅ تبدیل (خودش ثبت‌نام کرده)');
+ var meta=[];if(regText(l))meta.push('🗓 '+esc(regText(l)));if(l.capital)meta.push('سرمایه: <bdi dir="ltr">'+esc(l.capital)+'</bdi>');if(l.tries)meta.push(l.tries+' تلاش');if(jd(l.callDate))meta.push('آخرین: '+esc(l.callDate)+(l.callTime?' '+esc(l.callTime):''));if(l.nextJ&&!closed(l))meta.push('پیگیری: <bdi dir="ltr">'+esc(l.nextJ.slice(5)+(l.nextT?' '+l.nextT:''))+'</bdi>');var pc=!l.tries&&prevCall(l);if(pc)meta.push('⚠️ قبلاً در «'+esc(pc)+'» تماس گرفته شده');if(isConv(l))meta.push(ourConv(l)?'✅ تبدیل (ثبت ما)':'✅ تبدیل (خودش ثبت‌نام کرده)');
  return '<div role="button" tabindex="0" class="card'+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph"><span dir="ltr">'+esc(shownPhone(l.phone))+'</span>'+(l.tg?'<span class="tgid" dir="ltr">'+esc(l.tg)+'</span>':'')+'</div>'+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+stPill(l)+btn+'</div>';
 }
 function matches(l,q){q=q.trim().toLowerCase();return !q||(l.name+' '+l.phone+' '+l.tg).toLowerCase().indexOf(q)>=0}
@@ -651,7 +659,7 @@ function openSheet(id){
  cur=byRow(id);if(!cur)return;
  draft=JSON.parse(JSON.stringify(cur));
  if(!isToday(draft.callDate)){draft.status='';draft.result='';draft.dur='';draft.msg=''}
- $('sn').textContent=cur.name||'بدون نام';var pi=pinfo(cur);$('ss').textContent=[pi?pi.label:'',cur.capital?('سرمایه: \u2066'+cur.capital+'\u2069'):'',cur.tg||''].filter(Boolean).join(' • ');$('sa').textContent=cur.tries?(cur.tries+' تلاش'):'تماس اول';
+ $('sn').textContent=cur.name||'بدون نام';var pi=pinfo(cur);$('ss').textContent=[regText(cur),pi?pi.label:'',cur.capital?('سرمایه: \u2066'+cur.capital+'\u2069'):'',cur.tg||''].filter(Boolean).join(' • ');$('sa').textContent=cur.tries?(cur.tries+' تلاش'):'تماس اول';
  buildForm();$('sheet').classList.add('open');$('sbody').scrollTop=0;
 }
 function keep(){var dv=$('dur');if(dv)draft.dur=dv.value;var nt=$('note');if(nt)draft.note=nt.value;[['fnote','followNote'],['ename','name'],['etg','tg']].forEach(function(a){var e=$(a[0]);if(e)draft[a[1]]=e.value});var op=$('opened');if(op)draft.opened=op.checked}
