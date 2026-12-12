@@ -398,6 +398,14 @@ var _dev='';
 /* شناسه دستگاه از مشخصات ثابت خود گوشی ساخته می‌شود (نه از حافظه مرورگر)،
    چون حافظه صفحه با بستن اپ پاک می‌شد و هر بار شناسه تازه می‌ساخت. */
 function h32(str,seed){var h=seed>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
+/* مشخصهٔ خود گوشی (نه مرورگر): تا ورود از Chrome، اپ گوگل یا میان‌بر همان گوشی، «دستگاه دیگر» حساب نشود */
+function hwId(){
+ var n=navigator,sc=window.screen||{},u=String(n.userAgent||'');
+ var os=/iPhone|iPad|iPod/.test(u)?'ios':/Android/.test(u)?'android':/Windows/.test(u)?'win':/Mac/.test(u)?'mac':'other';
+ var a=sc.width||0,b=sc.height||0,tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ var s=[os,Math.min(a,b),Math.max(a,b),Math.round((window.devicePixelRatio||1)*100),n.hardwareConcurrency||'',n.maxTouchPoints||0,tz].join('|');
+ return 'hw'+h32(s,2166136261)+h32(s,374761393);
+}
 function devId(){
  if(_dev)return _dev;
  var n=navigator,sc=window.screen||{},parts=[];
@@ -413,7 +421,7 @@ function devId(){
 var ERR={bad_code:'پسورد اشتباه است. دوباره چک کن.',other_device:'این پسورد روی دستگاه دیگری فعال شده و از این دستگاه قابل استفاده نیست. به امین خبر بده.',not_registered:'این پسورد هنوز فعال نشده. به امین خبر بده.',need_login:'دوباره وارد شو.'};
 function kicked(e){if(e==='bad_as'){viewAs='';sset('ca-as','');return false}return e==='bad_code'||e==='other_device'||e==='need_login'||e==='not_registered'}
 function api(body){
- body.code=code;body.dev=devId();if(viewAs&&body.action!=='save')body.as=viewAs;
+ body.code=code;body.dev=devId();body.hw=hwId();if(viewAs&&body.action!=='save')body.as=viewAs;
  if(GS)return new Promise(function(res,rej){google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(body)});
  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
 }
