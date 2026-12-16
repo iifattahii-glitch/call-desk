@@ -1119,12 +1119,13 @@ function repPrevName(S){
 function mainCard(S,col){
  var cmp=!!repPrevName(S),hasRef=REP.leads.some(function(l){return l.ref});
  var cols=[['n','شماره تحویلی'],['calls','تماس'],['ans','پاسخ داد'],['conv','تبدیل'],['tm','مکالمه']];if(!hasRef)cols.shift();
- var cell=function(c,p,k){var v=k==='tm'?'<bdi dir="ltr">'+hms(c*60)+'</bdi>':c;var d=Math.round(c-p);return '<td><b>'+v+'</b>'+(cmp&&k!=='n'?'<em class="bd-d '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'▲ ':d<0?'▼ ':'= ')+(k==='tm'?'<bdi dir="ltr">'+hms(Math.abs(c-p)*60)+'</bdi>':Math.abs(d)||'')+'</em>':'')+'</td>'};
+ var isT=REP.period==='today',nowL=isT?'امروز':'این بازه',oldL=isT&&S.prevDays.length?jLabel(S.prevDays[0]):'قبلی';
+ var cell=function(c,p,k){var f=function(x){return k==='tm'?'<bdi dir="ltr">'+hms(x*60)+'</bdi>':x};var d=Math.round(c-p);if(!cmp)return '<td><b>'+f(c)+'</b></td>';return '<td><small>'+esc(nowL)+'</small><b>'+f(c)+'</b>'+(k!=='n'?'<em class="bd-d '+(d>0?'up':d<0?'dn':'eq')+'">'+(d>0?'▲ ':d<0?'▼ ':'= ')+(k==='tm'?'<bdi dir="ltr">'+hms(Math.abs(c-p)*60)+'</bdi>':Math.abs(d)||'')+'</em>':'')+'<small style="margin-top:6px;padding-top:4px;border-top:1px dashed var(--ice2)">'+esc(oldL)+': '+f(p)+'</small></td>'};
  var h='<div class="rp-tw"><table class="rp-dt"><thead><tr><th>کارشناس</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
  S.forEach(function(r){h+='<tr><th style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</th>'+cols.map(function(c){return cell(r[c[0]],r.prev[c[0]],c[0])}).join('')+'</tr>'});
  var sum=function(k,pv){return S.reduce(function(s,r){return s+(pv?r.prev[k]:r[k])},0)};
  h+='<tr class="tot"><th>کل تیم</th>'+cols.map(function(c){return cell(sum(c[0]),sum(c[0],1),c[0])}).join('')+'</tr></tbody></table></div>';
- return rcard('rp-main','خلاصه • '+esc(repLabel()),h,'تبدیل = لول 2 (هر روز خودکار چک می‌شود).'+(cmp?' فلش‌ها نسبت به '+repPrevName(S)+'.':''));
+ return rcard('rp-main','خلاصه • '+esc(repLabel()),h,'تبدیل = لول 2 (هر روز خودکار چک می‌شود).'+(cmp?' عدد بزرگ مال '+nowL+'، عدد زیر خط‌چین مال '+oldL+'.':''));
 }
 function bestCard(S,col){
  var o=S.slice().sort(function(a,b){return b.score-a.score||b.conv-a.conv||b.ans-a.ans}),w=o[0],n=o[1];
