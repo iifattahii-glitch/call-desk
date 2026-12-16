@@ -1139,11 +1139,11 @@ function bestCard(S,col){
 }
 function progressCard(S,col){
  var pn=repPrevName(S);if(!pn)return '';
- var h='<ul class="rp-tips">';
- S.forEach(function(r){var up=[],dn=[];[['conv','تبدیل'],['ans','پاسخ'],['calls','تماس'],['tm','دقیقه مکالمه']].forEach(function(m){var d=Math.round(r[m[0]]-r.prev[m[0]]);if(d)(d>0?up:dn).push(Math.abs(d)+' '+m[1])});
-  var good=r.conv>r.prev.conv||(r.conv===r.prev.conv&&r.calls>=r.prev.calls);
-  h+='<li class="'+(good?'ok':'')+'"><b>'+esc(r.ex)+':</b> '+(up.length?'بیشتر: '+up.join('، ')+'. ':'')+(dn.length?'کمتر: '+dn.join('، ')+'.':'')+(!up.length&&!dn.length?'بدون تغییر.':'')+'</li>'});
- return rcard('rp-cmp','هر کارشناس چقدر بهتر شده؟',h+'</ul>','نسبت به '+pn+'.'+(REP.period==='today'?' امروز هنوز تمام نشده.':''));
+ var pill=function(d){var c=d>0?'#16a34a':d<0?'#ef4444':'var(--mute)',b=d>0?'rgba(34,197,94,.16)':d<0?'rgba(239,68,68,.16)':'rgba(128,128,128,.14)';return '<bdi dir="ltr" style="display:inline-block;min-width:46px;padding:3px 8px;border-radius:8px;font-weight:700;font-size:13px;color:'+c+';background:'+b+'">'+(d>0?'▲ '+d:d<0?'▼ '+(-d):'=')+'</bdi>'};
+ var h='<div class="rp-tw"><table class="rp-dt"><thead><tr><th></th>'+S.map(function(r){return '<th style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</th>'}).join('')+'</tr></thead><tbody>';
+ [['conv','تبدیل'],['calls','تماس'],['ans','پاسخ'],['tm','دقیقه مکالمه']].forEach(function(m){h+='<tr><th>'+m[1]+'</th>'+S.map(function(r){return '<td>'+pill(Math.round(r[m[0]]-r.prev[m[0]]))+'</td>'}).join('')+'</tr>'});
+ var day=REP.period==='today'&&S.prevDays.length,title=(day?'امروز':repLabel())+' نسبت به '+(day?jLabel(S.prevDays[0]):pn);
+ return rcard('rp-cmp',esc(title),h+'</tbody></table></div>',REP.period==='today'?'امروز هنوز تمام نشده.':'');
 }
 function dayCards(S,col){
  var days=S.cur.slice();if(days.length<2||days.length>31)return '';
@@ -1152,13 +1152,28 @@ function dayCards(S,col){
  if(!body)return '';
  return rcard('rp-days','روز به روز','<table class="rp-dt"><thead><tr><th>روز</th>'+names.map(function(n){return '<th>'+esc(bFirst(n))+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table>','عدد بزرگ = زمان مکالمه.');
 }
+/* نام خوانای منبع‌ها و ترتیب نمایش */
+function srcName(k){
+ if(/soleimani/i.test(k))return 'سلیمانی';
+ if(/iman/i.test(k))return 'ایمان همتی';
+ if(/forex ?farsi|ig-pv|\/ ali$/i.test(k))return 'فارکس فارسی پیوی';
+ if(/بات طلا/.test(k))return 'بات طلا';
+ if(/بدون لندینگ/.test(k))return 'بدون لندینگ';
+ if(/\/ main$/i.test(k))return 'main';
+ return k;
+}
 function sourceCard(S){
- var keys={};S.forEach(function(r){r.given.forEach(function(x){keys[x.src]=(keys[x.src]||0)+1});r.called.forEach(function(x){if(x.src)keys[x.src]=(keys[x.src]||0)+1})});
- var list=Object.keys(keys).sort(function(a,b){return keys[b]-keys[a]}).slice(0,10);if(!list.length)return '';
- var h='<div class="rp-tw"><table class="rp-dt"><thead><tr><th>منبع / لندینگ</th>'+S.map(function(r){return '<th>'+esc(bFirst(r.ex))+'</th>'}).join('')+'</tr></thead><tbody>';
- list.forEach(function(k){h+='<tr><th><bdi>'+esc(k)+'</bdi></th>'+S.map(function(r){var has=function(x){return x.src===k};var g=r.given.filter(has).length,c=r.called.filter(has),a=c.filter(function(x){return x.status==='پاسخ داد'}).length,v=r.convR.filter(has).length;
-   return '<td>'+(g||c.length||v?'<b>'+v+' تبدیل</b><small>'+(g?g+' شماره • ':'')+a+' پاسخ از '+c.length+'</small>':'<small>—</small>')+'</td>'}).join('')+'</tr>'});
- return rcard('rp-src','مقایسه عادلانه: منبع و لندینگ',h+'</tbody></table></div>','هر ردیف شماره‌های هم‌جنس است.');
+ var ORD=['ایمان همتی','فارکس فارسی پیوی','سلیمانی','بات طلا','بدون لندینگ','main'],keys={};
+ var add=function(x){if(!x.src)return;var n=srcName(x.src),o=keys[n]||(keys[n]={seen:{},tabs:{}});if(x.tab&&!o.seen[x.ph]){o.seen[x.ph]=1;o.tabs[x.tab]=(o.tabs[x.tab]||0)+1}};
+ S.forEach(function(r){r.given.forEach(add);r.called.forEach(add);r.convR.forEach(add)});
+ var list=ORD.filter(function(n){return keys[n]}).concat(Object.keys(keys).filter(function(n){return ORD.indexOf(n)<0}));if(!list.length)return '';
+ var cell=function(r,has){var g=r.given.filter(has).length,c=r.called.filter(has),a=c.filter(function(x){return x.status==='پاسخ داد'}).length,v=r.convR.filter(has).length;
+  return '<td>'+(g||c.length||v?'<b>'+v+' تبدیل</b><small>'+(g?g+' شماره • ':'')+a+' پاسخ از '+c.length+'</small>':'<small>—</small>')+'</td>'};
+ var h='<div class="rp-tw"><table class="rp-dt"><thead><tr><th>منبع</th>'+S.map(function(r){return '<th>'+esc(bFirst(r.ex))+'</th>'}).join('')+'</tr></thead><tbody>';
+ list.forEach(function(n){var t=keys[n].tabs,tl=Object.keys(t).sort(function(a,b){return t[b]-t[a]}).map(function(k){return esc(k)+' '+t[k]}).join(' • ');
+  h+='<tr><th><bdi>'+esc(n)+'</bdi>'+(tl?'<small>'+tl+'</small>':'')+'</th>'+S.map(function(r){return cell(r,function(x){return x.src&&srcName(x.src)===n})}).join('')+'</tr>'});
+ h+='<tr class="tot"><th>جمع</th>'+S.map(function(r){return cell(r,function(x){return !!x.src})}).join('')+'</tr>';
+ return rcard('rp-src','نتیجه‌ی هر منبع',h+'</tbody></table></div>');
 }
 function reasonCard(S){
  var by={},tot=0;S.forEach(function(r,i){r.called.forEach(function(x){if(x.result!=='عدم تمایل')return;var k=x.reason||(x.day&&x.day<'1405/09/26'?'سایر':'بدون دلیل');(by[k]=by[k]||S.map(function(){return 0}))[i]++;tot++})});
