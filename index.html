@@ -291,7 +291,12 @@ body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-
 .vip-act{grid-column:2/4;display:flex;gap:8px;justify-content:flex-end}
 .vip-b{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:36px;padding:0 10px;border-radius:10px;border:1.5px solid var(--ice2);color:var(--tx);text-decoration:none;font-size:12px}.vip-b.call{min-width:84px;background:#1f9d55;border-color:#1f9d55;color:#fff}.vip-b svg{width:18px;height:18px;fill:currentColor}
 </style>
-<style>html.ios-app,html.ios-app body{height:100vh}</style>
+<style>html.ios-app,html.ios-app body{height:100vh}.stg{white-space:nowrap;display:flex;align-items:center;gap:7px;margin-top:5px;font-size:12px;font-weight:600}
+.stg .dots{display:inline-flex;gap:3px}.stg .dots i{width:11px;height:5px;border-radius:3px;background:currentColor;opacity:.18}.stg .dots i.on{opacity:1;background:#2fbf71}
+.steps{list-style:none;display:flex;margin:0 0 6px;padding:0;gap:4px}
+.steps li{flex:1;text-align:center;font-size:11px;line-height:1.5;border-top:4px solid rgba(127,127,127,.28);padding-top:6px;opacity:.55}
+.steps li b{display:block;font-size:13px}.steps li.on{border-top-color:#2fbf71;opacity:1}.steps li.now{font-weight:800}.steps li.now b{color:#2fbf71}
+</style>
 <script>if(window.navigator.standalone===true)document.documentElement.classList.add('ios-app')</script>
 </head>
 <body>
@@ -503,12 +508,25 @@ function stPill(l){
  var c=l.status==='پاسخ داد'?'ok':(l.status==='شماره اشتباه'||l.status==='تکرار')?'bad':'warn';
  return '<span class="pill '+c+'">'+esc(l.status||'—')+'</span>';
 }
+/* مرحله‌ی کاربر در قیف (ستون H شیت) */
+var STG=[['ورود به بات',/ورود به ر?بات/],['ارسال شماره',/ارسال شماره/],['انتخاب بروکر',/انتخاب بروکر/],['حساب بروکر',/ثبت حساب بروکر/],['تأیید حساب',/ت[اأ]یید حساب/]];
+function stageIx(l){var s=String(l.stage||'');for(var i=0;i<STG.length;i++)if(STG[i][1].test(s))return i+1;return /لندینگ/.test(s)?0:-1}
+function stageBar(l,big){
+ var n=stageIx(l);if(n<0&&!l.convDate)return '';
+ if(l.convDate)n=STG.length;
+ var bars='',k;
+ if(big){for(k=0;k<STG.length;k++)bars+='<li class="'+(k<n?'on':'')+(k===n-1&&!l.convDate?' now':'')+'"><b>'+(k+1)+'</b><span>'+STG[k][0]+'</span></li>';
+  return '<div class="fl">مرحله‌ی کاربر'+(n===0?' • فقط در لندینگ شماره ثبت کرده':'')+'</div><ol class="steps">'+bars+'</ol>'}
+ for(k=0;k<STG.length;k++)bars+='<i class="'+(k<n?'on':'')+'"></i>';
+ var nm=l.convDate?'لول 2':(n===0?'فقط لندینگ':STG[n-1][0]);
+ return '<div class="stg"><span class="dots" aria-hidden="true">'+bars+'</span><span>'+nm+'</span></div>';
+}
 function card(l,i){
  var nm=l.name||'بدون نام',fr=isForeign(l.phone),p=pinfo(l);
  var btn=fr?'<a class="callbtn wa" href="'+esc(waLink(l.phone))+'" target="_blank" rel="noopener" data-call="'+l.row+'" aria-label="واتساپ '+esc(nm)+'">'+IC.chat+'</a>'
   :'<a class="callbtn" target="_blank" rel="noopener" href="tel:'+esc(localIR(l.phone))+'" data-call="'+l.row+'" aria-label="تماس با '+esc(nm)+'">'+IC.phone+'</a>';
  var meta=[];if(regText(l))meta.push('🗓 '+esc(regText(l)));if(l.capital)meta.push('سرمایه: <bdi dir="ltr">'+esc(l.capital)+'</bdi>');if(l.tries)meta.push(l.tries+' تلاش');if(jd(l.callDate))meta.push('آخرین: '+esc(l.callDate)+(l.callTime?' '+esc(l.callTime):''));if(l.nextJ&&!closed(l))meta.push('پیگیری: <bdi dir="ltr">'+esc(l.nextJ.slice(5)+(l.nextT?' '+l.nextT:''))+'</bdi>');var pc=!l.tries&&prevCall(l);if(pc)meta.push('⚠️ قبلاً در «'+esc(pc)+'» تماس گرفته شده');if(isConv(l))(l.convDate||meta.push(ourConv(l)?'✅ تبدیل (ثبت ما)':'✅ تبدیل (خودش ثبت‌نام کرده)'));
- return '<div role="button" tabindex="0" class="card'+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(l.convDate?'<span class="tag lv2">🎉 لول 2 شد</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph"><span dir="ltr">'+esc(shownPhone(l.phone))+'</span>'+(l.tg?'<span class="tgid" dir="ltr">'+esc(l.tg)+'</span>':'')+'</div>'+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+stPill(l)+btn+'</div>';
+ return '<div role="button" tabindex="0" class="card'+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(l.convDate?'<span class="tag lv2">🎉 لول 2 شد</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph"><span dir="ltr">'+esc(shownPhone(l.phone))+'</span>'+(l.tg?'<span class="tgid" dir="ltr">'+esc(l.tg)+'</span>':'')+'</div>'+stageBar(l)+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+stPill(l)+btn+'</div>';
 }
 function matches(l,q){q=q.trim().toLowerCase();return !q||(l.name+' '+l.phone+' '+l.tg).toLowerCase().indexOf(q)>=0}
 /* اولویت: در تب وبینار = صورتی شیت؛ در تب‌های ماهانه بر اساس لندینگ/منبع/مرحله */
@@ -518,7 +536,7 @@ function pinfo(l){
  if(S==='ig-pv'||/-pv$/.test(L))return {n:1,label:(/-pv$/.test(L)?L:(L?L+' • '+S:S)),c:'red'};
  if(L==='ali')return {n:2,label:'forex farsi-pv',c:'red'};
  if(L==='soleimani'||S==='bitfa')return {n:3,label:L==='soleimani'?'soleimani':(L?L+' • bitfa':'bitfa'),c:'blue'};
- if(/^ت[اأ]یید حساب/.test(st))return {n:4,label:'تأیید حساب',c:'blue'};
+ if(/^ت[اأ]یید حساب/.test(st))return {n:4,label:'اولویت 4',c:'blue'};
  return null;
 }
 function prio(l){var p=pinfo(l);return p?p.n:0}
@@ -750,6 +768,7 @@ function buildForm(){
  h+='</div></div>';if(!cur.tg&&!fr)h+='<a class="cal" target="_blank" rel="noopener" href="https://t.me/+'+esc('98'+localIR(cur.phone).replace(/^0/,''))+'">'+IC.send+' امتحان تلگرام با همین شماره</a>';
  if(cur.convDate)h+='<div class="prev lv2b">🎉 این کاربر لول 2 شده</div>';
  if(cur.tries)h+='<div class="prev">آخرین تماس: '+esc([cur.callDate,cur.callTime,cur.status,cur.result].filter(Boolean).join(' • '))+'</div>';
+ h+=stageBar(cur,true);
  h+='<div class="fl">وضعیت تماس</div>'+btns('status',LIST.status,d.status,{'پاسخ داد':'good','شماره اشتباه':'badc','تکرار':'badc'});
  var answered=d.status==='پاسخ داد';
  if(answered||d.result){
