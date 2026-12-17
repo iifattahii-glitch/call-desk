@@ -512,13 +512,14 @@ function stPill(l){
 var STG=[['ورود به بات',/ورود به ر?بات/],['ارسال شماره',/ارسال شماره/],['انتخاب بروکر',/انتخاب بروکر/],['حساب بروکر',/ثبت حساب بروکر/],['تأیید حساب',/ت[اأ]یید حساب/]];
 function stageIx(l){var s=String(l.stage||'');for(var i=0;i<STG.length;i++)if(STG[i][1].test(s))return i+1;return /لندینگ/.test(s)?0:-1}
 function stageBar(l,big){
- var n=stageIx(l);if(n<0&&!l.convDate)return '';
- if(l.convDate)n=STG.length;
+ var done=!!l.convDate||!!l.opened||/سطح ?[2۲]|واریز/.test(l.stage||'');
+ var n=stageIx(l);if(n<0&&!done)return '';
+ if(done)n=STG.length;
  var bars='',k;
- if(big){for(k=0;k<STG.length;k++)bars+='<li class="'+(k<n?'on':'')+(k===n-1&&!l.convDate?' now':'')+'"><b>'+(k+1)+'</b><span>'+STG[k][0]+'</span></li>';
+ if(big){for(k=0;k<STG.length;k++)bars+='<li class="'+(k<n?'on':'')+(k===n-1&&!done?' now':'')+'"><b>'+(k+1)+'</b><span>'+STG[k][0]+'</span></li>';
   return '<div class="fl">مرحله‌ی کاربر'+(n===0?' • فقط در لندینگ شماره ثبت کرده':'')+'</div><ol class="steps">'+bars+'</ol>'}
  for(k=0;k<STG.length;k++)bars+='<i class="'+(k<n?'on':'')+'"></i>';
- var nm=l.convDate?'لول 2':(n===0?'فقط لندینگ':STG[n-1][0]);
+ var nm=done?'لول 2':(n===0?'فقط لندینگ':STG[n-1][0]);
  return '<div class="stg"><span class="dots" aria-hidden="true">'+bars+'</span><span>'+nm+'</span></div>';
 }
 function card(l,i){
