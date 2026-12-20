@@ -414,7 +414,10 @@ var code=DEMO?'demo':sget('ca-code',''),expert=sget('ca-expert',''),tabName=sget
 var viewAs='',experts=sget('ca-experts',[]);
 function viewName(){var e=experts.filter(function(x){return x.id===viewAs})[0];return e?(NAMES[e.name]||e.name):''}
 var leads=[],queue=sget('ca-queue',[]);
-var busyLoad=true,tab='queue',filter='all',cur=null,draft=null,callStart=0,order=[],busy=false;
+var busyLoad=true,tab='queue',filter='all',cur=null,draft=null,callStart=0,order=[],busy=false,qsnap=null;
+/* لیستی که کارشناس از آن شروع کرده؛ بعد از ثبت تماس دوباره مرتب نمی‌شود تا «بعدی» همان لیست را ادامه بدهد */
+function qlist(){return qsnap||order}
+function qstart(){qsnap=order.slice()}
 
 var SAMPLE=[['محمدرضا نمونه','09120000101','','ارسال شماره در ربات',1],['نازآفرین نمونه','09120000102','@sample_naz','ورود به ربات',1],['بهزاد نمونه','971500000103','@sample_behzad','ثبت حساب بروکر',0],['اعظم نمونه','09120000104','@sample_azam','ثبت حساب بروکر',0],['احمدپور نمونه','09120000105','','ثبت حساب بروکر',0],['امیر نمونه','09120000106','@sample_amir','ثبت حساب بروکر',0],['خشایار نمونه','09120000107','@sample_kh','ثبت شماره در لندینگ',0],['','09120000108','','ثبت شماره در لندینگ',0],['سینا نمونه','09120000109','','ثبت شماره در لندینگ',1],['آیدین نمونه','09120000110','@sample_aidin','ثبت شماره در لندینگ',0]];
 var SL=[['iman-pv','ig-pv'],['ali','ig'],['soleimani','bitfa'],['iman','ig'],['forex farsi-pv','ig-pv'],['iman','ig'],['ali','ig'],['iman','ig'],['iman','ig'],['iman','ig']];
@@ -674,6 +677,7 @@ function loadStats(force){
  SBUSY=1;api({action:'stats'}).then(function(r){SBUSY=0;if(r&&r.ok&&r.rows){var ss=JSON.stringify(r.rows);var same=ss===SSIG&&SKEY===k;SSIG=ss;SROWS=r.rows.map(sRow);SKEY=k;SAT=Date.now();if(same)return;if(!$('sheet').classList.contains('open'))softRender();else updSub()}}).catch(function(){SBUSY=0});
 }
 function render(){
+ if(!$('sheet').classList.contains('open'))qsnap=null;
  if(!DEMO&&!code){$('login').classList.add('open');return}
  $('login').classList.remove('open');
  var vb=$('viewbar');if(!vb){vb=document.createElement('div');vb.id='viewbar';vb.className='viewbar';$('app').insertBefore(vb,$('main'))}vb.style.display=viewAs?'':'none';vb.textContent='👁 حالت مشاهده: چیزی ثبت نمی‌شود. برای ثبت تماس «صفحه خودم» را انتخاب کن.';
@@ -866,14 +870,14 @@ function checkVer(v){
  document.getElementById('app').appendChild(a);
 }
 var EXEC_URL='./';
-function nextLead(){if(!cur)return null;var i=order.indexOf(cur.row);for(var k=i+1;k<order.length;k++){var l=byRow(order[k]);if(l&&(tab==='follow'||isTodo(l)))return l}return null}
+function nextLead(){if(!cur)return null;var q=qlist(),i=q.indexOf(cur.row);for(var k=i+1;k<q.length;k++){var l=byRow(q[k]);if(l&&(tab==='follow'||isTodo(l)))return l}return null}
 function setCallNext(){var a=$('callnext');if(!a)return;var n=nextLead();if(!n||viewAs){a.style.display='none';return}a.style.display='';a.href=isForeign(n.phone)?waLink(n.phone):('tel:'+localIR(n.phone));a.dataset.row=n.row}
 /* عدم تمایل بدون دلیل نوشته‌شده اجازهٔ رد شدن ندارد */
 function needReason(e){if(viewAs||!draft||!draft.touched||draft.result!=='عدم تمایل')return false;keep();var r=String(draft.reason||'').trim();if(r&&r!=='سایر')return false;e.preventDefault();toast('دلیل عدم تمایل را بنویس');var i=$('oreason');if(i){i.focus();i.scrollIntoView({block:'center'})}return true}
 function goNext(){
- var i=order.indexOf(cur.row),nx=null;
- for(var k=i+1;k<order.length;k++){var l=byRow(order[k]);if(l&&(tab==='follow'||isTodo(l))){nx=l;break}}
- if(nx)openSheet(nx.row);else{$('sheet').classList.remove('open');render();toast('همه شماره‌های این لیست تمام شد')}
+ var q=qlist(),i=q.indexOf(cur.row),nx=null;
+ for(var k=i+1;k<q.length;k++){var l=byRow(q[k]);if(l&&(tab==='follow'||isTodo(l))){nx=l;break}}
+ if(nx)openSheet(nx.row);else{qsnap=null;$('sheet').classList.remove('open');render();toast('همه شماره‌های این لیست تمام شد')}
 }
 function doLogin(){
  var v=($('lcode').value||'').replace(/[^A-Za-z0-9]/g,'');
@@ -911,8 +915,8 @@ function logout(user){if(user&&!DEMO){try{api({action:'forget'})}catch(e){}}
 document.addEventListener('click',function(e){
  var t=e.target;
  var call=t.closest('[data-call]');
- if(call){e.stopPropagation();var id=call.dataset.call;openSheet(id);markCall();return}
- var c=t.closest('.card');if(c){openSheet(c.dataset.id);return}
+ if(call){e.stopPropagation();var id=call.dataset.call;qstart();openSheet(id);markCall();return}
+ var c=t.closest('.card');if(c){qstart();openSheet(c.dataset.id);return}
  var f=t.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
  var nv=t.closest('nav button');if(nv){tab=nv.dataset.tab;render();$('main').scrollTop=0;return}
  if(t.closest('#reset')){leads=seed();sset('ca-leads',leads);render();toast('داده‌های نمونه برگشت');return}
@@ -921,7 +925,7 @@ document.addEventListener('click',function(e){
  if(t.closest('#logout')||t.closest('#logout2')){if(DEMO){toast('در نسخه نمونه ورود و خروج نداریم');return}logout(true);toast('خارج شدی');return}
  if(t.closest('#theme')){toggleTheme();return}
  if(t.closest('#refresh')){var rb=$('refresh');if(rb.classList.contains('spin'))return;rb.classList.remove('done');rb.classList.add('spin');var t0=Date.now(),p=flush().then(function(){return fetchLeads()});if(tab==='report'&&experts.length)p=p.then(function(){return repLoad(true)});p.then(function(){setTimeout(function(){rb.classList.remove('spin');rb.classList.add('done');setTimeout(function(){rb.classList.remove('done')},1400)},Math.max(0,600-(Date.now()-t0)))},function(){rb.classList.remove('spin');toast('به‌روزرسانی نشد، دوباره بزن')});return}
- if(t.closest('#back')){if(needReason(e))return;autoSave(true);clearDraft();$('sheet').classList.remove('open');render();return}
+ if(t.closest('#back')){if(needReason(e))return;autoSave(true);clearDraft();qsnap=null;$('sheet').classList.remove('open');render();return}
  if(t.closest('#skip')){clearDraft();goNext();return}
  if(t.closest('#next')){if(needReason(e))return;autoSave(true);clearDraft();goNext();return}
  if(t.closest('#cpmsg')){copyText(FOLLOW_MSG,'پیام کپی شد؛ در تلگرام یا پیامک بفرست');return}
