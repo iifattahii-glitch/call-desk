@@ -744,7 +744,7 @@ function render(){
  $('main').innerHTML=html;
  $('today').textContent=ts;
  updSub();
- var nd=dueList().length+otherDue().length,nb=$('nb');if(nb){nb.textContent=nd>9?'9+':nd;nb.style.display=nd?'':'none'}
+ var nd=dueList().length+otherDue().length,nb=$('nb');if(nb){nb.textContent=nd;nb.style.display=nd?'':'none'}
  updSync();
 }
 function btns(key,arr,val,cls){return '<div class="opts" data-k="'+key+'">'+arr.map(function(v){return '<button class="opt '+(cls&&cls[v]||'')+'" data-v="'+esc(v)+'" aria-pressed="'+(val===v)+'">'+esc(v)+'</button>'}).join('')+'</div>'}
