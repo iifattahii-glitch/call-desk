@@ -530,7 +530,7 @@ function card(l,i){
  var btn=fr?'<a class="callbtn wa" href="'+esc(waLink(l.phone))+'" target="_blank" rel="noopener" data-call="'+l.row+'" aria-label="واتساپ '+esc(nm)+'">'+IC.chat+'</a>'
   :'<a class="callbtn" target="_blank" rel="noopener" href="tel:'+esc(localIR(l.phone))+'" data-call="'+l.row+'" aria-label="تماس با '+esc(nm)+'">'+IC.phone+'</a>';
  var meta=[];if(regText(l))meta.push('🗓 '+esc(regText(l)));if(l.capital)meta.push((viewAs==='me'?'💰 Capital: ':'سرمایه: ')+'<bdi dir="ltr">'+esc(l.capital)+'</bdi>');if(l.tries)meta.push(l.tries+' تلاش');if(jd(l.callDate))meta.push('آخرین: '+esc(l.callDate)+(l.callTime?' '+esc(l.callTime):''));if(l.nextJ&&!closed(l))meta.push('پیگیری: <bdi dir="ltr">'+esc(l.nextJ.slice(5)+(l.nextT?' '+l.nextT:''))+'</bdi>');var pc=!l.tries&&prevCall(l);if(pc)meta.push('⚠️ قبلاً در «'+esc(pc)+'» تماس گرفته شده');if(isConv(l))(l.convDate||meta.push(ourConv(l)?'✅ تبدیل (ثبت ما)':'✅ تبدیل (خودش ثبت‌نام کرده)'));
- return '<div role="button" tabindex="0" class="card'+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(l.convDate?'<span class="tag lv2">🎉 لول 2 شد</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph"><span dir="ltr">'+esc(shownPhone(l.phone))+'</span>'+(l.tg?'<span class="tgid" dir="ltr">'+esc(l.tg)+'</span>':'')+'</div>'+stageBar(l)+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+stPill(l)+btn+'</div>';
+ return '<div role="button" tabindex="0" class="card'+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(l.convDate?'<span class="tag lv2">🎉 لول 2 شد</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph"><span dir="ltr">'+esc(shownPhone(l.phone))+'</span>'+(l.tg?'<span class="tgid" dir="ltr">'+esc(l.tg)+'</span>':'')+'</div>'+(viewAs==='me'?'':stageBar(l))+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+(viewAs==='me'?'':stPill(l))+btn+'</div>';
 }
 function matches(l,q){q=q.trim().toLowerCase();return !q||(l.name+' '+l.phone+' '+l.tg).toLowerCase().indexOf(q)>=0}
 /* اولویت: در تب وبینار = صورتی شیت؛ در تب‌های ماهانه بر اساس لندینگ/منبع/مرحله */
@@ -744,7 +744,7 @@ function render(){
  $('main').innerHTML=html;
  $('today').textContent=ts;
  updSub();
- var nd=dueList().length+otherDue().length,nb=$('nb');if(nb){nb.textContent=nd;nb.style.display=nd?'':'none'}
+ var nd=dueList().length+otherDue().length,nb=$('nb');if(nb){nb.textContent=nd;nb.style.display=nd?'':'none'}var tbb=document.querySelector('nav button[data-tab="today"]');if(tbb&&viewAs)tbb.style.display='none';
  updSync();
 }
 function btns(key,arr,val,cls){return '<div class="opts" data-k="'+key+'">'+arr.map(function(v){return '<button class="opt '+(cls&&cls[v]||'')+'" data-v="'+esc(v)+'" aria-pressed="'+(val===v)+'">'+esc(v)+'</button>'}).join('')+'</div>'}
