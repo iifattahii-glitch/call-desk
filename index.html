@@ -483,7 +483,7 @@ function fetchLeads(quiet){
  return api({action:'leads',tab:tabName}).then(function(r){
   fetching=false;
   if(!r.ok){if(kicked(r.error)){logout();showLoginErr(r.error);return}throw new Error(r.error)}
-  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=r.tabs;if(r.experts){experts=r.experts;sset('ca-experts',experts)}checkVer(r.ver);srvTheme(r.theme);loadStats();
+  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=r.tabs;window.__tc=r.counts||window.__tc||null;if(r.experts){experts=r.experts;sset('ca-experts',experts)}checkVer(r.ver);srvTheme(r.theme);loadStats();
   var pend={};queue.forEach(function(q){if(q.tab===r.tab)pend[q.row]=q});
   leads=r.leads.map(function(l){var q=pend[l.row];if(q&&q.phone===l.phone){Object.assign(l,q.fields);delete l.nextRaw}return norm(l)});
   if(cur){var nc=byRow(cur.row);if(nc&&digits(nc.phone)===digits(cur.phone))cur=nc}
@@ -694,7 +694,7 @@ function render(){
   if(!filterSet&&leads.length){filter=leads.some(function(l){return prio(l)&&isTodo(l)})?'hot':'new';filterSet=1}
   var cnt=function(k){return leads.filter(function(l){return fil(l,k)}).length};
   var f=[['hot','اولویت'],['new','جدید'],['retry','تماس دوباره'],['recent','تماس‌های اخیر'],['conv','تبدیلی‌ها'],['all','همه']];
-  html+='<div class="chips">'+(viewAs==='me'?tabs.map(function(t){return '<button class="chip" data-tab="'+esc(t)+'" aria-pressed="'+(t===tabName)+'">'+esc(t)+(t===tabName?'<span class="cnt">'+leads.length+'</span>':'')+'</button>'}).join(''):'')+(viewAs==='me'?[]:f).map(function(x){return '<button class="chip" data-f="'+x[0]+'" aria-pressed="'+(filter===x[0])+'">'+x[1]+'<span class="cnt">'+cnt(x[0])+'</span></button>'}).join('')+'</div>';
+  html+='<div class="chips">'+(viewAs==='me'?tabs.map(function(t){return '<button class="chip" data-xtab="'+esc(t)+'" aria-pressed="'+(t===tabName)+'">'+esc(t)+'<span class="cnt">'+(t===tabName?leads.length:((window.__tc&&window.__tc[t]!=null)?window.__tc[t]:''))+'</span></button>'}).join(''):'')+(viewAs==='me'?[]:f).map(function(x){return '<button class="chip" data-f="'+x[0]+'" aria-pressed="'+(filter===x[0])+'">'+x[1]+'<span class="cnt">'+cnt(x[0])+'</span></button>'}).join('')+'</div>';
   var arr=leads.filter(function(l){return matches(l,q)&&fil(l,filter)});
   arr.sort(function(a,b){if(viewAs==='me')return a.row-b.row;if(filter==='recent'){var x=jd(a.callDate)+(a.callTime||''),y=jd(b.callDate)+(b.callTime||'');return x<y?1:(x>y?-1:a.row-b.row)}return filter==='hot'?(((a.tries?1:0)-(b.tries?1:0))||(a.tries-b.tries)||(prio(a)-prio(b))||(stg(b)-stg(a))||(a.row-b.row)):((stg(b)-stg(a))||(a.row-b.row))});
   order=arr.map(function(l){return l.row});
@@ -887,7 +887,7 @@ function doLogin(){
   b.disabled=false;b.textContent='ورود';
   if(!r||!r.ok){code='';$('lerr').textContent=(r&&ERR[r.error])||'خطا در اتصال. دوباره امتحان کن.';return}
   sset('ca-code',code);tabName='';
-  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=r.tabs;leads=r.leads.map(norm);experts=r.experts||[];sset('ca-experts',experts);
+  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=r.tabs;window.__tc=r.counts||window.__tc||null;leads=r.leads.map(norm);experts=r.experts||[];sset('ca-experts',experts);
   sset('ca-leads',leads);sset('ca-expert',expert);sset('ca-tab',tabName);render();loadStats(true);restoreDraft();if(!$('sheet').classList.contains('open'))resumeCall();
  }).catch(function(e){b.disabled=false;b.textContent='ورود';code='';$('lerr').textContent='اتصال برقرار نشد. اینترنت را چک کن.'});
 }
@@ -1332,8 +1332,9 @@ function autoLogin(){
 }
 if(GURL){try{GURL.url.getLocation(function(loc){try{var m=String(loc.hash||'').match(/(?:^|&)s=([^&]*)/);HS=m?(JSON.parse(decodeURIComponent(m[1]))||{}):{}}catch(e){HS={}}boot()})}catch(e){boot()}}else boot();
 })();
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tab]');if(b&&typeof viewAs!=='undefined'&&viewAs==='me'){var s=document.getElementById('tabsel');s.value=b.getAttribute('data-tab');s.dispatchEvent(new Event('change',{bubbles:true}))}});
-(function(){var z=1;try{z=parseFloat(localStorage.getItem('ca_zoom'))||1}catch(e){}function ap(){z=Math.max(0.7,Math.min(1.6,Math.round(z*10)/10));document.documentElement.style.zoom=z;try{localStorage.setItem('ca_zoom',String(z))}catch(e){}}ap();var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;bottom:90px;z-index:60;display:flex;flex-direction:column;gap:6px';[['+',0.1],['\u2212',-0.1]].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.setAttribute('aria-label',x[1]>0?'Zoom in':'Zoom out');b.style.cssText='width:40px;height:40px;border-radius:50%;border:0;background:rgba(60,100,200,.85);color:#fff;font-size:22px;font-weight:700;opacity:.85';b.onclick=function(){z+=x[1];ap()};d.appendChild(b)});document.body.appendChild(d)})();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-xtab]');if(b&&typeof viewAs!=='undefined'&&viewAs==='me'){var s=document.getElementById('tabsel');s.value=b.getAttribute('data-xtab');s.dispatchEvent(new Event('change',{bubbles:true}))}});
+(function(){var z=1;try{z=parseFloat(localStorage.getItem('ca_zoom'))||1}catch(e){}function ap(){z=Math.max(0.7,Math.min(1.6,Math.round(z*10)/10));document.documentElement.style.zoom=z;try{localStorage.setItem('ca_zoom',String(z))}catch(e){}}ap();var d=document.createElement('div');d.style.cssText='display:flex;gap:6px';[['+',0.1],['\u2212',-0.1]].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.setAttribute('aria-label',x[1]>0?'Zoom in':'Zoom out');b.style.cssText='width:34px;height:34px;border-radius:50%;border:0;background:rgba(201,233,248,.22);color:#fff;font-size:19px;font-weight:700;line-height:1;padding:0';b.onclick=function(){z+=x[1];ap()};d.appendChild(b)});var th=document.getElementById('theme');if(th&&th.parentNode){var bx=th.parentNode;bx.style.flexDirection='column';bx.style.alignItems='flex-end';bx.style.gap='6px';bx.appendChild(d)}else document.body.appendChild(d)})();
+(function(){var st=document.createElement('style');st.textContent='#today,#logout2{display:none!important}h1#ttl{font-size:clamp(17px,5.2vw,22px);font-weight:800;letter-spacing:.2px;line-height:1.25;overflow-wrap:anywhere}#assel,#tabsel{font-size:14px;min-width:9em;max-width:100%;padding:8px 12px;line-height:1.3}';document.head.appendChild(st)})();
 </script>
 </body>
 </html>
