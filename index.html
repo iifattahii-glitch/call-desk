@@ -488,7 +488,7 @@ function fetchLeads(quiet){
   leads=r.leads.map(function(l){var q=pend[l.row];if(q&&q.phone===l.phone){Object.assign(l,q.fields);delete l.nextRaw}return norm(l)});
   if(cur){var nc=byRow(cur.row);if(nc&&digits(nc.phone)===digits(cur.phone))cur=nc}
   var sig=JSON.stringify(leads)+'|'+tabs.join(',');
-  sset('ca-leads',leads);sset('ca-expert',expert);sset('ca-tab',tabName);updSync();
+  sset('ca-leads',leads);sset('ca-expert',expert);sset('ca-tab',tabName);window.__tcache=window.__tcache||{};window.__tcache[(viewAs||'')+'|'+tabName]=leads;if(viewAs==='me'&&window.__pf!=='me'){window.__pf='me';tabs.forEach(function(tn){if(tn!==tabName)api({action:'leads',tab:tn}).then(function(r2){if(r2&&r2.ok)window.__tcache['me|'+r2.tab]=r2.leads.map(norm)}).catch(function(){})})}updSync();
   if(!quiet){var st=$('main').scrollTop;render();$('main').scrollTop=st}else if(sig!==lastSig)softRender()
   lastSig=sig;busyLoad=false;setTimeout(function(){$('app').classList.add('calm')},1200);
   if(!$('sheet').classList.contains('open')){restoreDraft();if(!$('sheet').classList.contains('open'))resumeCall()}
@@ -939,7 +939,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){var id=e.target.id;if(id==='rpday'){REP.day=e.target.value;render();return}if(draft&&(id==='nd'||id==='nm'||id==='nt')){keep();var cj=jparts(new Date()),dd=+$('nd').value,mm=+$('nm').value||cj.m,tv=$('nt').value;
   if(id==='nt'){draft.nextT=tv;if(tv&&(!draft.nextJ||draft.autoNext||draft.nextJ<plusJ(0))){var td0=tv>hhmm(new Date());draft.nextJ=plusJ(td0?0:1);draft.autoNext=1;toast(td0?'برای امروز ثبت شد':'این ساعت امروز گذشته؛ برای فردا ثبت شد')}}else if(dd){draft.autoNext=0;var yy=cj.y+(mm<cj.m-6?1:0);draft.nextJ=yy+'/'+String(mm).padStart(2,'0')+'/'+String(dd).padStart(2,'0')}else return;
   draft.nextTouched=1;draft.touched=1;buildForm();saveDraft();autoSave(true);return}
- if(e.target.id==='tabsel'){tabName=e.target.value;sset('ca-tab',tabName);fetchLeads()}
+ if(e.target.id==='tabsel'){tabName=e.target.value;sset('ca-tab',tabName);var cc=window.__tcache&&window.__tcache[(viewAs||'')+'|'+tabName];if(cc){leads=cc;render();fetchLeads(true)}else fetchLeads()}
  if(e.target.id==='assel'){viewAs=e.target.value;sset('ca-as',viewAs);tabName='';sset('ca-tab','');leads=[];lastSig='';filterSet=0;$('sheet').classList.remove('open');render();fetchLeads()}});
 $('q').addEventListener('input',render);
 document.addEventListener('visibilitychange',function(){
