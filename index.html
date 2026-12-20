@@ -537,13 +537,11 @@ function matches(l,q){q=q.trim().toLowerCase();return !q||(l.name+' '+l.phone+' 
 function pinfo(l){
  if(/وبینار/.test(tabName||''))return l.hot?{n:1,label:'webinar',c:'red'}:null;
  var L=String(l.landing||'').toLowerCase().trim(),S=String(l.source||'').toLowerCase().trim(),st=String(l.stage||'');
- if(S==='ig-pv'||/-pv$/.test(L))return {n:1,label:(/-pv$/.test(L)?L:(L?L+' • '+S:S)),c:'red'};
- if(L==='ali')return {n:2,label:'forex farsi-pv',c:'red'};
+ if(/-pv$/.test(S)||/-pv$/.test(L))return {n:1,label:(/-pv$/.test(L)?L:(L?L+' • '+S:S)),c:'red'};
  if(L==='soleimani'||S==='bitfa')return {n:3,label:L==='soleimani'?'soleimani':(L?L+' • bitfa':'bitfa'),c:'blue'};
- if(/^ت[اأ]یید حساب/.test(st))return {n:4,label:'اولویت 4',c:'blue'};
  return null;
 }
-function prio(l){var p=pinfo(l);return p?p.n:0}
+function prio(l){var p=pinfo(l);return p?p.n:0}function stg(l){var s=String(l.stage||'');return /واریز|لول/.test(s)?6:/تأیید|تایید/.test(s)?5:/ثبت حساب/.test(s)?4:/انتخاب بروکر/.test(s)?3:/ارسال شماره/.test(s)?2:/ورود به/.test(s)?1:0}
 /* ---------- گزارش روزانه و هفتگی ---------- */
 var repMode='day';
 var WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
@@ -698,7 +696,7 @@ function render(){
   var f=[['hot','اولویت'],['new','جدید'],['retry','تماس دوباره'],['recent','تماس‌های اخیر'],['conv','تبدیلی‌ها'],['all','همه']];
   html+='<div class="chips">'+f.map(function(x){return '<button class="chip" data-f="'+x[0]+'" aria-pressed="'+(filter===x[0])+'">'+x[1]+'<span class="cnt">'+cnt(x[0])+'</span></button>'}).join('')+'</div>';
   var arr=leads.filter(function(l){return matches(l,q)&&fil(l,filter)});
-  arr.sort(function(a,b){if(filter==='recent'){var x=jd(a.callDate)+(a.callTime||''),y=jd(b.callDate)+(b.callTime||'');return x<y?1:(x>y?-1:a.row-b.row)}return filter==='hot'?(((a.tries?1:0)-(b.tries?1:0))||(a.tries-b.tries)||(prio(a)-prio(b))||(a.row-b.row)):(a.row-b.row)});
+  arr.sort(function(a,b){if(filter==='recent'){var x=jd(a.callDate)+(a.callTime||''),y=jd(b.callDate)+(b.callTime||'');return x<y?1:(x>y?-1:a.row-b.row)}return filter==='hot'?(((a.tries?1:0)-(b.tries?1:0))||(a.tries-b.tries)||(prio(a)-prio(b))||(stg(b)-stg(a))||(a.row-b.row)):((stg(b)-stg(a))||(a.row-b.row))});
   order=arr.map(function(l){return l.row});
   html+=arr.length?arr.map(card).join(''):'<div class="empty">'+(filter==='hot'?'تماس اولویت‌دار باقی نمانده 👌 برو سراغ «جدید»':'موردی پیدا نشد')+'</div>';
  }else if(tab==='follow'){
