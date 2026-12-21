@@ -502,6 +502,7 @@ function flush(){
  return api({action:'save',tab:q.tab,row:q.row,phone:q.phone,fields:q.fields}).then(function(r){
   busy=false;
   if(r&&kicked(r.error)){logout();showLoginErr(r.error);return}
+  if(r.ok&&viewAs==='me'&&q.tab==='Welcome'&&q.fields&&!q.fields.metaOnly){leads=leads.filter(function(l){return !(l.row===q.row&&digits(l.phone)===digits(q.phone))});if(window.__tcache){window.__tcache['me|Welcome']=leads;delete window.__tcache['me|Welcome Done']}if(!$('sheet').classList.contains('open'))softRender();setTimeout(function(){fetchLeads(true)},400)}/* ولکام: همان لحظه به Welcome Done */
   if(r.ok||r.error==='row_moved'||r.error==='bad_row'||r.error==='no_tab'){var i=queue.indexOf(q);if(i>=0&&q.ver===sent)queue.splice(i,1);sset('ca-queue',queue);if(r.error)toast('یک ردیف جابه‌جا شده بود و ثبت نشد');updSync();return flush()}
   throw new Error(r.error);
  }).catch(function(){busy=false;updSync()});
