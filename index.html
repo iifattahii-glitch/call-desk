@@ -413,8 +413,8 @@ var GS=(typeof google!=='undefined'&&google.script&&google.script.run)?google.sc
 var DEMO=!API_URL&&!GS;
 var code=DEMO?'demo':sget('ca-code',''),expert=sget('ca-expert',''),tabName=sget('ca-tab',''),tabs=[];
 /* حالت ناظر: مدیر می‌تواند صفحه هر کارشناس را ببیند (فقط نمایش) */
-var viewAs='',experts=sget('ca-experts',[]);
-function viewName(){var e=experts.filter(function(x){return x.id===viewAs})[0];return viewAs==='me'?'Amin':(e?(NAMES[e.name]||e.name):'')}function ro(){return !!viewAs&&viewAs!=='me'}
+var viewAs='',experts=sget('ca-experts',[]),selfInfo=sget('ca-self',null);
+function viewName(){var e=experts.filter(function(x){return x.id===viewAs})[0];return viewAs==='me'?'Amin':viewAs==='s'?(selfInfo?selfInfo.name:''):(e?(NAMES[e.name]||e.name):'')}function ro(){return !!viewAs&&viewAs!=='me'&&viewAs!=='s'}
 var leads=[],queue=sget('ca-queue',[]);
 var busyLoad=true,tab='queue',filter='all',cur=null,draft=null,callStart=0,order=[],busy=false,qsnap=null;
 /* لیستی که کارشناس از آن شروع کرده؛ بعد از ثبت تماس دوباره مرتب نمی‌شود تا «بعدی» همان لیست را ادامه بدهد */
@@ -486,7 +486,7 @@ function fetchLeads(quiet){
   fetching=false;
   if(!r.ok){if(kicked(r.error)){logout();showLoginErr(r.error);return}throw new Error(r.error)}
   if(viewAs==='me'&&tabName&&r.tab&&r.tab!==tabName){window.__tcache=window.__tcache||{};window.__tcache['me|'+r.tab]=r.leads.map(norm);window.__tc=r.counts||window.__tc;fetchLeads(true);return}
-  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=ordTabs(r.tabs);window.__tc=r.counts||window.__tc||null;if(r.experts){experts=r.experts;sset('ca-experts',experts)}checkVer(r.ver);srvTheme(r.theme);loadStats();
+  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=ordTabs(r.tabs);window.__tc=r.counts||window.__tc||null;if(r.experts){experts=r.experts;selfInfo=r.self||null;sset('ca-self',selfInfo);sset('ca-experts',experts)}checkVer(r.ver);srvTheme(r.theme);loadStats();
   var pend={};queue.forEach(function(q){if(q.tab===r.tab)pend[q.row]=q});
   leads=r.leads.map(function(l){var q=pend[l.row];if(q&&q.phone===l.phone){Object.assign(l,q.fields);delete l.nextRaw}return norm(l)});
   if(cur){var nc=byRow(cur.row);if(nc&&digits(nc.phone)===digits(cur.phone))cur=nc}
@@ -689,8 +689,8 @@ function render(){
  var q=$('q').value,tj=jfull(new Date()),ts=jshort(new Date());
  var adminHome=!!(experts.length&&!viewAs);if(adminHome)tab='report';
  applyWide();
- $('ttl').textContent=DEMO?'آرش ربانی (نمونه)':(adminHome?'پنل گزارش مدیر':viewAs?((viewAs==='me'?'':'👁 ')+viewName()):(NAMES[expert]||expert||''));$('q').style.display=adminHome?'none':'';
- var as=$('assel');if(experts.length){as.style.display='';as.innerHTML='<option value="">پنل گزارش</option>'+experts.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===viewAs?' selected':'')+'>'+esc(NAMES[x.name]||x.name)+'</option>'}).join('')+'<option value="me"'+(viewAs==='me'?' selected':'')+'>Amin</option>'}else as.style.display='none';
+ $('ttl').textContent=DEMO?'آرش ربانی (نمونه)':(adminHome?'پنل گزارش مدیر':viewAs?((viewAs==='me'||viewAs==='s'?'':'👁 ')+viewName()):(NAMES[expert]||expert||''));$('q').style.display=adminHome?'none':'';
+ var as=$('assel');if(experts.length){as.style.display='';as.innerHTML='<option value="">پنل گزارش</option>'+experts.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===viewAs?' selected':'')+'>'+esc(NAMES[x.name]||x.name)+'</option>'}).join('')+(selfInfo?'<option value="s"'+(viewAs==='s'?' selected':'')+'>'+esc(selfInfo.name)+'</option>':'<option value="me"'+(viewAs==='me'?' selected':'')+'>Amin</option>')}else as.style.display='none';
 
  var sel=$('tabsel');
  if(tabs.length>1&&!adminHome){sel.style.display=(viewAs==='me'?'none':'');sel.innerHTML=tabs.map(function(t){return '<option'+(t===tabName?' selected':'')+'>'+esc(t)+'</option>'}).join('')}else sel.style.display='none';
@@ -894,7 +894,7 @@ function doLogin(){
   b.disabled=false;b.textContent='ورود';
   if(!r||!r.ok){code='';$('lerr').textContent=(r&&ERR[r.error])||'خطا در اتصال. دوباره امتحان کن.';return}
   sset('ca-code',code);tabName='';
-  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=ordTabs(r.tabs);window.__tc=r.counts||window.__tc||null;leads=r.leads.map(norm);experts=r.experts||[];sset('ca-experts',experts);
+  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=ordTabs(r.tabs);window.__tc=r.counts||window.__tc||null;leads=r.leads.map(norm);experts=r.experts||[];selfInfo=r.self||null;sset('ca-self',selfInfo);sset('ca-experts',experts);
   sset('ca-leads',leads);sset('ca-expert',expert);sset('ca-tab',tabName);render();loadStats(true);restoreDraft();if(!$('sheet').classList.contains('open'))resumeCall();
  }).catch(function(e){b.disabled=false;b.textContent='ورود';code='';$('lerr').textContent='اتصال برقرار نشد. اینترنت را چک کن.'});
 }
@@ -915,7 +915,7 @@ function toggleMic(){
 }
 function showLoginErr(e){var le=$('lerr');if(le)le.textContent=ERR[e]||''}
 function logout(user){if(user&&!DEMO){try{api({action:'forget'})}catch(e){}}
- stopMic();viewAs='';experts=[];VIP.on=false;VIP.data=null;sset('ca-as','');sset('ca-experts',[]);$('sheet').classList.remove('open');var lc=$('lcode');if(lc)lc.value='';var le=$('lerr');if(le)le.textContent='';expert='';tabName='';tabs=[];sset('ca-expert','');sset('ca-tab','');code='';sset('ca-code','');sset('ca-leads',[]);leads=[];if(user){queue=[];sset('ca-queue',[])}render()}
+ stopMic();viewAs='';experts=[];VIP.on=false;VIP.data=null;sset('ca-as','');sset('ca-experts',[]);selfInfo=null;sset('ca-self',null);$('sheet').classList.remove('open');var lc=$('lcode');if(lc)lc.value='';var le=$('lerr');if(le)le.textContent='';expert='';tabName='';tabs=[];sset('ca-expert','');sset('ca-tab','');code='';sset('ca-code','');sset('ca-leads',[]);leads=[];if(user){queue=[];sset('ca-queue',[])}render()}
 
 document.addEventListener('click',function(e){
  var t=e.target;
