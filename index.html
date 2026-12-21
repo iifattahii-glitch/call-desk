@@ -383,11 +383,13 @@ function jp(v){
 function jd(v){var p=jp(v);return p?p.d:''}
 function isToday(v){return jd(v)===jfull(new Date())}
 /* تاریخ ثبت شماره (ستون E شیت) به‌همراه فاصله‌اش تا امروز */
+function ordTabs(a){if(viewAs!=='me'||!a)return a;var o=['Mentoring','Welcome','Welcome Done','Margin Call'];return a.slice().sort(function(x,y){var i=o.indexOf(x),j=o.indexOf(y);return (i<0?99:i)-(j<0?99:j)})}
 function regText(l){
  var raw=String(l.reg||'').trim();if(!raw)return '';
  var x=jd(raw);if(!x)return 'ثبت: '+raw;
  var q=x.split('/'),t=(+q[2])+' '+MONTHS[+q[1]-1];
- for(var i=0;i<=400;i++){if(plusJ(-i)===x){t+=i===0?' (امروز)':i===1?' (دیروز)':' ('+i+' روز پیش)';break}}
+ var dn=-1;for(var i=0;i<=400;i++){if(plusJ(-i)===x){dn=i;t+=i===0?' (امروز)':i===1?' (دیروز)':' ('+i+' روز پیش)';break}}
+ if(viewAs==='me'&&dn>=0)return 'عضو ما: '+(dn===0?'امروز':dn+' روز')+' ('+t.replace(/ \(.*\)$/,'')+')';
  return 'ثبت: '+t;
 }
 function p10(p){return digits(enD(p)).slice(-10)}
@@ -484,7 +486,7 @@ function fetchLeads(quiet){
   fetching=false;
   if(!r.ok){if(kicked(r.error)){logout();showLoginErr(r.error);return}throw new Error(r.error)}
   if(viewAs==='me'&&tabName&&r.tab&&r.tab!==tabName){window.__tcache=window.__tcache||{};window.__tcache['me|'+r.tab]=r.leads.map(norm);window.__tc=r.counts||window.__tc;fetchLeads(true);return}
-  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=r.tabs;window.__tc=r.counts||window.__tc||null;if(r.experts){experts=r.experts;sset('ca-experts',experts)}checkVer(r.ver);srvTheme(r.theme);loadStats();
+  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=ordTabs(r.tabs);window.__tc=r.counts||window.__tc||null;if(r.experts){experts=r.experts;sset('ca-experts',experts)}checkVer(r.ver);srvTheme(r.theme);loadStats();
   var pend={};queue.forEach(function(q){if(q.tab===r.tab)pend[q.row]=q});
   leads=r.leads.map(function(l){var q=pend[l.row];if(q&&q.phone===l.phone){Object.assign(l,q.fields);delete l.nextRaw}return norm(l)});
   if(cur){var nc=byRow(cur.row);if(nc&&digits(nc.phone)===digits(cur.phone))cur=nc}
@@ -892,7 +894,7 @@ function doLogin(){
   b.disabled=false;b.textContent='ورود';
   if(!r||!r.ok){code='';$('lerr').textContent=(r&&ERR[r.error])||'خطا در اتصال. دوباره امتحان کن.';return}
   sset('ca-code',code);tabName='';
-  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=r.tabs;window.__tc=r.counts||window.__tc||null;leads=r.leads.map(norm);experts=r.experts||[];sset('ca-experts',experts);
+  srv2=!!r.api2;expert=r.expert;tabName=r.tab;tabs=ordTabs(r.tabs);window.__tc=r.counts||window.__tc||null;leads=r.leads.map(norm);experts=r.experts||[];sset('ca-experts',experts);
   sset('ca-leads',leads);sset('ca-expert',expert);sset('ca-tab',tabName);render();loadStats(true);restoreDraft();if(!$('sheet').classList.contains('open'))resumeCall();
  }).catch(function(e){b.disabled=false;b.textContent='ورود';code='';$('lerr').textContent='اتصال برقرار نشد. اینترنت را چک کن.'});
 }
