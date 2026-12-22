@@ -425,7 +425,13 @@ var SAMPLE=[['محمدرضا نمونه','09120000101','','ارسال شماره
 var SL=[['iman-pv','ig-pv'],['ali','ig'],['soleimani','bitfa'],['iman','ig'],['forex farsi-pv','ig-pv'],['iman','ig'],['ali','ig'],['iman','ig'],['iman','ig'],['iman','ig']];
 var SC=['200–500','','100–200','بالای 1000','','زیر 100','','','500–1000',''];
 function seed(){return SAMPLE.map(function(s,i){return norm({row:i+3,name:s[0],phone:s[1],tg:s[2],stage:s[3],hot:!!s[4],landing:SL[i][0],source:SL[i][1],capital:SC[i],nextJ:i===5?jfull(new Date()):''})})}
-function norm(l){var d={name:'',phone:'',tg:'',stage:'',hot:false,tries:0,status:'',result:'',reason:'',interest:'',broker:'',capital:'',msg:'',dur:'',nextJ:'',opened:false,convDate:'',note:'',followNote:'',callDate:'',callTime:'',startTs:'',reg:''};for(var k in d)if(l[k]==null)l[k]=d[k];if(l.nextRaw==null)l.nextRaw=l.nextJ;var p=jp(l.nextRaw);l.nextJ=p?p.d:'';l.nextT=p?p.t:'';l.tries=Number(enD(l.tries))||0;if(!l.tries&&(l.status||l.result||jp(l.callDate)))l.tries=1;return l}
+function norm0(l){var d={name:'',phone:'',tg:'',stage:'',hot:false,tries:0,status:'',result:'',reason:'',interest:'',broker:'',capital:'',msg:'',dur:'',nextJ:'',opened:false,convDate:'',note:'',followNote:'',callDate:'',callTime:'',startTs:'',reg:''};for(var k in d)if(l[k]==null)l[k]=d[k];if(l.nextRaw==null)l.nextRaw=l.nextJ;var p=jp(l.nextRaw);l.nextJ=p?p.d:'';l.nextT=p?p.t:'';l.tries=Number(enD(l.tries))||0;if(!l.tries&&(l.status||l.result||jp(l.callDate)))l.tries=1;return l}
+/* تیک‌هایی که تازه زده شده و شاید هنوز در جواب سرور نیامده باشد */
+var WQ=(sget('ca-wq',[])||[]),WOV={};
+function wKey(p,src){return digits(p).slice(-10)+'|'+(src||'')}
+WQ.forEach(function(x){WOV[x.k]=x});
+function wOver(l){var o=WOV[wKey(l.phone||'',l.src||tabName)];if(!o)return l;if(o.at&&Date.now()-o.at>20000){delete WOV[o.k];return l}l.done=!o.undo;if(o.tlg){l.msg=o.undo?'':'Telegram';l.callDate=o.undo?'':o.d}return l}
+function norm(l){return wOver(norm0(l))}
 leads=sget('ca-leads',[]);if(DEMO&&!leads.length)leads=seed();
 
 var _dev='';
@@ -1432,25 +1438,32 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
 document.addEventListener('change',function(e){if(!e.target||e.target.id!=='sdate')return;var v=e.target.value;if(!v)return;var q=v.split('-');STATDAY=jfull(new Date(+q[0],+q[1]-1,+q[2],12));render()});
 /* ولکام دان دستی: فقط با زدن دکمه، شخص به Welcome Done می‌رود */
 (function(){var st=document.createElement('style');st.textContent='.wdn{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #1a7f4b;background:transparent;color:#1a7f4b;font-size:18px;line-height:1;margin-inline:6px;cursor:pointer}.wdn:active{background:#1a7f4b;color:#fff}.wdn[disabled]{opacity:.4}.wdn.on{background:#1a7f4b;color:#fff}.card.me.dn{opacity:.55}.card.me .ph{flex-direction:column;align-items:flex-end;gap:2px}.card.me .ph .cpy,.card.me .ph .tgid{font-size:16px;color:var(--tx);font-weight:600}.card.me .meta{font-size:14px}.card.me .cap{font-weight:700}.cap.capr{color:var(--red)}.cap.capb{color:var(--blue)}';document.head.appendChild(st)})();
-function wdDone(phone,fromSheet,btn){
- var ph=digits(phone);if(!ph||wdDone.busy)return;var lead0=leads.filter(function(l){return digits(l.phone)===ph})[0],undoFlag=!!(lead0&&lead0.done&&!fromSheet);wdDone.busy=1;if(btn)btn.disabled=true;
+/* تیک فوری: اول روی صفحه می‌نشیند، بعد پشت صحنه به ترتیب در شیت ثبت می‌شود (بدون اینترنت هم می‌ماند و دوباره فرستاده می‌شود) */
+function wdDone(phone,fromSheet){
+ var ph=digits(phone);if(!ph)return;var l=leads.filter(function(x){return digits(x.phone)===ph})[0],undo=!!(l&&l.done&&!fromSheet);
  if(fromSheet){autoSave(true);clearDraft()}
- var nx=fromSheet?nextLead():null,nph=nx?digits(nx.phone):'';
- flush().then(function(){return api({action:'welcomeDone',tab:(lead0&&lead0.src)||tabName,phone:phone,undo:undoFlag,msg:tabName==='Mentoring TLG'?'Telegram':'',d:jshort(new Date()),t:hhmm(new Date())})}).then(function(r){
-  wdDone.busy=0;if(btn)btn.disabled=false;
-  if(!r||!r.ok){toast('انتقال انجام نشد');return}
-  leads.forEach(function(l){if(digits(l.phone)===ph){l.done=!undoFlag;if(tabName==='Mentoring TLG'&&!l.dur){l.msg=undoFlag?'':'Telegram';l.callDate=undoFlag?'':jshort(new Date())}}});
-  if(window.__tcache){window.__tcache['me|'+tabName]=leads}
-  toast(undoFlag?'تیک برداشته شد':'تیک خورد ✓');
-  var after=function(){
-   if(fromSheet){qsnap=null;$('sheet').classList.remove('open');render();if(nph){var f=leads.filter(function(l){return digits(l.phone)===nph})[0];if(f){qstart();openSheet(f.row)}}}
-   else softRender();
-  };
-  fetchLeads(true).then(after);setTimeout(function(){fetchLeads(true)},800);
- }).catch(function(){wdDone.busy=0;if(btn)btn.disabled=false;toast('انتقال انجام نشد')});
+ var nx=fromSheet?nextLead():null,nph=nx?digits(nx.phone):'',tlg=tabName==='Mentoring TLG'&&!(l&&l.dur);
+ var it={k:wKey(ph,(l&&l.src)||tabName),tab:(l&&l.src)||tabName,phone:phone,undo:undo,msg:tabName==='Mentoring TLG'?'Telegram':'',tlg:tlg,d:jshort(new Date()),t:hhmm(new Date()),at:0};
+ WOV[it.k]=it;WQ=WQ.filter(function(x){return x.k!==it.k||x===wBusy});WQ.push(it);sset('ca-wq',WQ);
+ leads.forEach(function(x){if(digits(x.phone)===ph)wOver(x)});
+ if(window.__tcache)window.__tcache['me|'+tabName]=leads;
+ toast(undo?'تیک برداشته شد':'تیک خورد ✓');
+ if(fromSheet){qsnap=null;$('sheet').classList.remove('open');render();if(nph){var f=leads.filter(function(x){return digits(x.phone)===nph})[0];if(f){qstart();openSheet(f.row)}}}
+ else{var m=$('main'),st=m.scrollTop;render();m.scrollTop=st}
+ wSend();
 }
+var wBusy=null;
+function wSend(){
+ if(wBusy||!WQ.length||!code||viewAs!=='me')return;var it=wBusy=WQ[0];
+ var end=function(){var i=WQ.indexOf(it);if(i>=0)WQ.splice(i,1);sset('ca-wq',WQ);wBusy=null};
+ flush().then(function(){return api({action:'welcomeDone',tab:it.tab,phone:it.phone,undo:it.undo,msg:it.msg,d:it.d,t:it.t})}).then(function(r){
+  end();if(r&&r.ok)it.at=Date.now();else{if(WOV[it.k]===it)delete WOV[it.k];toast('تیک ثبت نشد، دوباره بزن')}
+  if(WQ.length)wSend();else fetchLeads(true);
+ }).catch(function(){wBusy=null});
+}
+setInterval(wSend,5000);
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.wdn,#wdone'):null;if(!b)return;e.stopPropagation();e.preventDefault();
- if(b.id==='wdone'){if(cur)wdDone(cur.phone,true,b)}else wdDone(b.getAttribute('data-wdph'),false,b)},true);
+ if(b.id==='wdone'){if(cur)wdDone(cur.phone,true)}else wdDone(b.getAttribute('data-wdph'),false)},true);
 })(); /* پایان بستهٔ اصلی: کدهای بعد از boot هم داخل همین بسته‌اند تا به leads/api/digits دسترسی داشته باشند */
 </script>
 </body>
