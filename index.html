@@ -312,8 +312,7 @@ body,#app,header,.card,.chip,nav,.btn,.sheet .top,.search{transition:background-
     <button data-tab="queue" aria-current="true"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24 11.36 11.36 0 003.56.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/></svg></span>تماس‌ها</button>
     <button data-tab="follow"><span class="nb" id="nb"></span><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg></span>پیگیری امروز</button>
     <button data-tab="today"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 9h3v10H5V9zm5.5-4h3v14h-3V5zM16 13h3v6h-3v-6z"/></svg></span>امروز</button>
-    <button data-tab="conv"><span class="nb" id="cvnb" style="display:none"></span><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm4.3-11.7L10.5 14l-2.8-2.7-1.4 1.4 4.2 4.2 7.2-7.2-1.4-1.4z"/></svg></span>تبدیل‌ها</button>
-    <button data-tab="report" style="display:none"><span class="nb" id="cvrb" style="display:none"></span><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg></span>گزارش</button>
+    <button data-tab="report" style="display:none"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg></span>گزارش</button>
   </nav>
 
   <section class="sheet" id="sheet" aria-label="ثبت تماس">
@@ -760,14 +759,14 @@ function render(){
  var vb=$('viewbar');if(!vb){vb=document.createElement('div');vb.id='viewbar';vb.className='viewbar';$('app').insertBefore(vb,$('main'))}vb.style.display=ro()?'':'none';vb.textContent='👁 حالت مشاهده: چیزی ثبت نمی‌شود. برای ثبت تماس خودت «Amin» را انتخاب کن.';
  var ub=$('updbar');if(!ub){ub=document.createElement('div');ub.id='updbar';ub.className='updbar';$('app').insertBefore(ub,$('main'))}ub.style.display=(viewAs==='me'&&window.__upd)?'':'none';if(window.__upd){var ud=new Date(+window.__upd);ub.textContent='🕘 آخرین آپدیت شماره‌ها: '+jfull(ud)+' ساعت '+hhmm(ud)}
  var q=$('q').value,tj=jfull(new Date()),ts=jshort(new Date());
- var adminHome=!!(experts.length&&!viewAs);if(adminHome)tab='report';if(tab==='conv'&&(viewAs==='me'||viewAs==='s'))tab='queue';
+ var adminHome=!!(experts.length&&!viewAs);if(adminHome)tab='report';
  applyWide();
- $('ttl').textContent=DEMO?'آرش ربانی (نمونه)':(adminHome?'پنل گزارش مدیر':viewAs?((viewAs==='me'||viewAs==='s'?'':'👁 ')+viewName()):(NAMES[expert]||expert||''));$('q').style.display=adminHome||tab==='conv'?'none':'';
+ $('ttl').textContent=DEMO?'آرش ربانی (نمونه)':(adminHome?'پنل گزارش مدیر':viewAs?((viewAs==='me'||viewAs==='s'?'':'👁 ')+viewName()):(NAMES[expert]||expert||''));$('q').style.display=adminHome?'none':'';
  var as=$('assel');if(experts.length){as.style.display='';as.innerHTML='<option value="">پنل گزارش</option>'+experts.map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===viewAs?' selected':'')+'>'+esc(NAMES[x.name]||x.name)+'</option>'}).join('')+(selfInfo?'<option value="s"'+(viewAs==='s'?' selected':'')+'>'+esc(selfInfo.name)+'</option>':'<option value="me"'+(viewAs==='me'?' selected':'')+'>Amin</option>')}else as.style.display='none';
 
  var sel=$('tabsel');
  if(tabs.length>1&&!adminHome){sel.style.display=(viewAs==='me'?'none':'');sel.innerHTML=tabs.map(function(t){return '<option'+(t===tabName?' selected':'')+'>'+esc(t)+'</option>'}).join('')}else sel.style.display='none';
- document.querySelectorAll('nav button').forEach(function(b){var r=b.dataset.tab==='report';b.style.display=adminHome?(r?'':'none'):(r&&!experts.length?'none':'')});if(viewAs==='me'||viewAs==='s')document.querySelector('nav button[data-tab="conv"]').style.display='none';if(tab==='report'&&!experts.length)tab='queue';
+ document.querySelectorAll('nav button').forEach(function(b){var r=b.dataset.tab==='report';b.style.display=adminHome?(r?'':'none'):(r&&!experts.length?'none':'')});if(tab==='report'&&!experts.length)tab='queue';
  document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.tab===tab);if(b.dataset.tab==='today')b.lastChild.textContent=viewAs==='me'?'گزارش':'امروز'});
  var html='';
  if(tab==='queue'){
@@ -803,10 +802,8 @@ function render(){
   }else{
    html+=later.length?later.map(function(l){return mini(l,l.nextJ+(l.nextT?' '+l.nextT:''))}).join(''):'<div class="empty">برای روزهای بعد چیزی ثبت نشده</div>';
   }
- }else if(tab==='conv'){
-  html+=cvMine();if(CV.rows&&!ro()&&cvUnseen().length)setTimeout(function(){if(tab==='conv'){cvSeen();cvBadge()}},1500);
  }else if(tab==='report'){
-  if(VIP.on&&adminHome){html+=vipHtml();$('ttl').textContent='قسمت من'}else{html+=cvAdmin()+repHtml();setTimeout(function(){repLoad()},0)}
+  if(VIP.on&&adminHome){html+=vipHtml();$('ttl').textContent='قسمت من'}else{html+=repHtml();setTimeout(function(){repLoad()},0)}
  }else{
   var dk=(viewAs==='me'&&STATDAY)?STATDAY:jfull(new Date()),isTd=dk===jfull(new Date());var td=allRows().filter(function(l){return jd(l.callDate)===dk});
   var ans=td.filter(function(l){return l.status==='پاسخ داد'}).length;
@@ -827,7 +824,7 @@ function render(){
   }
   html+=DEMO?'<button class="btn alt" id="reset" style="width:100%">بازگرداندن داده‌های نمونه</button>':'<button class="btn alt" id="logout" style="width:100%">خروج</button>';
  }
- $('main').innerHTML=html;cvBadge();if(!CV.rows)setTimeout(cvLoad,0);
+ $('main').innerHTML=html;
  $('today').textContent=ts;
  updSub();
  var nd=dueList().length+otherDue().length,nb=$('nb');if(nb){nb.textContent=nd;nb.style.display=nd?'':'none'}var tbb=document.querySelector('nav button[data-tab="report"]');if(tbb&&viewAs)tbb.style.display='none';
@@ -857,7 +854,6 @@ function buildForm(){
  h+='</div></div>';if(!cur.tg&&!fr)h+='<a class="cal" target="_blank" rel="noopener" href="https://t.me/+'+esc('98'+localIR(cur.phone).replace(/^0/,''))+'">'+IC.send+' امتحان تلگرام با همین شماره</a>';
  if(cur.convDate)h+='<div class="prev lv2b">🎉 این کاربر لول 2 شده</div>';
  if(cur.tries)h+='<div class="prev">آخرین تماس: '+esc([cur.callDate,cur.callTime,cur.status,cur.result].filter(Boolean).join(' • '))+'</div>';
- if(!cvBoss())h+='<button class="btn alt" id="cvfrom" style="width:100%;margin-bottom:12px">✓ اعلام تبدیل این کاربر</button>';
  h+=stageBar(cur,true);
  h+='<div class="fl">وضعیت تماس</div>'+btns('status',LIST.status,d.status,{'پاسخ داد':'good','شماره اشتباه':'badc','تکرار':'badc'});
  var answered=d.status==='پاسخ داد';
@@ -995,7 +991,7 @@ function toggleMic(){
 }
 function showLoginErr(e){var le=$('lerr');if(le)le.textContent=ERR[e]||''}
 function logout(user){if(user&&!DEMO){try{api({action:'forget'})}catch(e){}}
- stopMic();CV.rows=null;CV.at=0;CV.bal={};CV.f={type:'phone',val:'',bal:'',auto:1,id:''};viewAs='';experts=[];VIP.on=false;VIP.data=null;sset('ca-as','');sset('ca-experts',[]);selfInfo=null;sset('ca-self',null);$('sheet').classList.remove('open');var lc=$('lcode');if(lc)lc.value='';var le=$('lerr');if(le)le.textContent='';expert='';tabName='';tabs=[];sset('ca-expert','');sset('ca-tab','');code='';sset('ca-code','');sset('ca-leads',[]);leads=[];if(user){queue=[];sset('ca-queue',[])}render()}
+ stopMic();viewAs='';experts=[];VIP.on=false;VIP.data=null;sset('ca-as','');sset('ca-experts',[]);selfInfo=null;sset('ca-self',null);$('sheet').classList.remove('open');var lc=$('lcode');if(lc)lc.value='';var le=$('lerr');if(le)le.textContent='';expert='';tabName='';tabs=[];sset('ca-expert','');sset('ca-tab','');code='';sset('ca-code','');sset('ca-leads',[]);leads=[];if(user){queue=[];sset('ca-queue',[])}render()}
 
 document.addEventListener('click',function(e){
  var t=e.target;
@@ -1009,7 +1005,7 @@ document.addEventListener('click',function(e){
  if(t.closest('#cprep')){copyText(buildReport(repMode),'گزارش کپی شد');return}
  if(t.closest('#logout')||t.closest('#logout2')){if(DEMO){toast('در نسخه نمونه ورود و خروج نداریم');return}logout(true);toast('خارج شدی');return}
  if(t.closest('#theme')){toggleTheme();return}
- if(t.closest('#refresh')){var rb=$('refresh');if(rb.classList.contains('spin'))return;cvLoad(true);rb.classList.remove('done');rb.classList.add('spin');var t0=Date.now(),p=flush().then(function(){return fetchLeads()});if(tab==='report'&&experts.length)p=p.then(function(){return repLoad(true)});p.then(function(){setTimeout(function(){rb.classList.remove('spin');rb.classList.add('done');setTimeout(function(){rb.classList.remove('done')},1400)},Math.max(0,600-(Date.now()-t0)))},function(){rb.classList.remove('spin');toast('به‌روزرسانی نشد، دوباره بزن')});return}
+ if(t.closest('#refresh')){var rb=$('refresh');if(rb.classList.contains('spin'))return;rb.classList.remove('done');rb.classList.add('spin');var t0=Date.now(),p=flush().then(function(){return fetchLeads()});if(tab==='report'&&experts.length)p=p.then(function(){return repLoad(true)});p.then(function(){setTimeout(function(){rb.classList.remove('spin');rb.classList.add('done');setTimeout(function(){rb.classList.remove('done')},1400)},Math.max(0,600-(Date.now()-t0)))},function(){rb.classList.remove('spin');toast('به‌روزرسانی نشد، دوباره بزن')});return}
  if(t.closest('#back')){if(needReason(e))return;autoSave(true);clearDraft();qsnap=null;$('sheet').classList.remove('open');render();return}
  if(t.closest('#skip')){clearDraft();goNext();return}
  if(t.closest('#next')){if(needReason(e))return;autoSave(true);clearDraft();goNext();return}
@@ -1159,107 +1155,6 @@ function motivHtml(){
  o+=champHtml();
  return o+'</div>';
 }
-
-/* ---------- اعلام تبدیل: کارشناس اعلام می‌کند، امین در پنل گزارش بررسی می‌کند ---------- */
-var CV={rows:null,at:0,busy:0,err:'',can:false,sending:0,f:{type:'phone',val:'',bal:'',auto:1,id:''},bal:{},wait:{},open:false};
-var CVT=[['phone','شماره تماس','0912…'],['tg','تلگرام','@username'],['uid','UID','123456'],['email','ایمیل','name@mail.com']];
-var CVERR={bad_ident:'شناسه با نوعی که انتخاب کردی نمی‌خواند',bad_claim:'موجودی را فقط با عدد بنویس',dup_mine:'این کاربر را قبلاً اعلام کرده‌ای',dup_other:'این کاربر را کارشناس دیگری قبلاً اعلام کرده',read_only:'اجازهٔ این کار را نداری',bad_balance:'اول موجودی را وارد کن',bad_action:'سرور هنوز به‌روز نشده'};
-function cvBoss(){return !!experts.length}
-function cvTName(t){var x=CVT.filter(function(a){return a[0]===t})[0];return x?x[1]:t}
-function cvNum(s){s=enD(s).replace(/[,٬$\s]/g,'').replace('٫','.');return /^-?\d+(\.\d+)?$/.test(s)?Number(s):null}
-/* از متنی که از بات کپی شده فقط عدد موجودی را برمی‌دارد؛ اگر معلوم نبود، خالی */
-function cvPick(s){s=enD(s);var n=cvNum(s);if(n!=null)return n;var m=s.match(/(?:موجودی|بالانس|balance)[^\d\-\n]{0,30}(-?\d[\d,٬]*(?:\.\d+)?)/i);if(m)return cvNum(m[1]);var a=s.match(/-?\d[\d,٬]*(?:\.\d+)?/g)||[];return a.length===1?cvNum(a[0]):null}
-function cvMoney(n){return n==null?'—':'<bdi dir="ltr">'+(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2})+'</bdi>'}
-function cvDate(s){return s?new Date(s.replace(' ','T')+'+03:30'):null}
-function cvWhen(s){var d=cvDate(s);if(!d||isNaN(d))return '';var k=jfull(d);return (k===jfull(new Date())?'امروز':k===plusJ(-1)?'دیروز':jshort(d))+' <bdi dir="ltr">'+hhmm(d)+'</bdi>'}
-function cvGuess(v){v=enD(v).trim();if(/@.+\./.test(v))return 'email';if(/^@|t\.me\//i.test(v))return 'tg';var d=v.replace(/[\s\-]/g,'');if(/^(\+|00|0?9\d{8,})/.test(d))return 'phone';if(/^\d{4,9}$/.test(d))return 'uid';if(/^[A-Za-z][A-Za-z0-9_]{3,}$/.test(d))return 'tg';return ''}
-function cvPill(r){return r.st==='ok'?'<span class="cv-p ok">✓ تأیید شد • '+cvMoney(r.bal)+'</span>':r.st==='no'?'<span class="cv-p no">✕ ثبت‌نام انجام نشده</span>':'<span class="cv-p wt">⏳ در انتظار بررسی</span>'}
-function cvPend(){return (CV.rows||[]).filter(function(r){return r.st==='wait'})}
-function cvUnseen(){if(cvBoss())return [];var s=sget('ca-cvseen',{})||{};return (CV.rows||[]).filter(function(r){return r.st!=='wait'&&s[r.id]!==r.st+r.done})}
-function cvSeen(){var s={};(CV.rows||[]).forEach(function(r){if(r.st!=='wait')s[r.id]=r.st+r.done});sset('ca-cvseen',s)}
-function cvTake(r){CV.rows=r.conv||[];CV.can=!!r.canDecide;CV.at=Date.now();CV.err=''}
-function cvLoad(force){
- if(DEMO||!code||CV.busy||(!force&&Date.now()-CV.at<40000))return Promise.resolve();
- var c=code;CV.busy=1;
- return api({action:'convList'}).then(function(r){CV.busy=0;if(c!==code)return;if(!r||!r.ok){CV.at=Date.now();CV.err=(r&&CVERR[r.error])||'دریافت نشد';cvPaint();return}
-  var old=JSON.stringify(CV.rows)+CV.err;cvTake(r);if(JSON.stringify(CV.rows)!==old)cvPaint()}).catch(function(){CV.busy=0;CV.at=Date.now();CV.err='اینترنت را چک کن';cvPaint()});
-}
-function cvPaint(){cvBadge();if((tab==='conv'||(tab==='report'&&!viewAs))&&!$('sheet').classList.contains('open'))softRender()}
-function cvTyping(){var a=document.activeElement;return !!(a&&a.classList&&a.classList.contains('cv-in'))}
-function cvBadge(){
- var n=cvBoss()?cvPend().length:0,u=cvUnseen().length;
- var b=$('cvnb');if(b){b.textContent=u;b.style.display=u?'':'none'}
- var rb=$('cvrb');if(rb){rb.textContent=n;rb.style.display=n?'':'none'}
- var o=$('assel')&&$('assel').options[0];if(o&&cvBoss()){o.textContent='پنل گزارش'+(n?' 🔴 '+n:'')}
-}
-function cvRowsHtml(rows,who){return rows.map(function(r){return '<div class="cv-r"><div class="cv-l"><b dir="ltr">'+esc(r.val)+'</b><small>'+(who?esc(bFirst(NAMES[r.ex]||r.ex))+' • ':'')+cvTName(r.type)+' • '+cvWhen(r.at)+' • اعلامی '+cvMoney(r.claim)+'</small></div><div class="cv-e">'+cvPill(r)+(who&&CV.can?'<button class="rp-x" data-cvundo="'+esc(r.id)+'">اصلاح</button>':'')+'</div></div>'}).join('')}
-/* صفحهٔ کارشناس */
-function cvMine(){
- var h='',f=CV.f,ro1=ro(),rows=(CV.rows||[]).slice().reverse();
- if(cvBoss()){var nm=(experts.filter(function(x){return x.id===viewAs})[0]||{}).name;rows=rows.filter(function(r){return r.ex===nm})}
- if(!ro1){
-  var t=CVT.filter(function(a){return a[0]===f.type})[0];
-  h+='<section class="rp-card"><div class="rp-ch"><b>اعلام تبدیل جدید</b></div><div class="rp-sub">یکی از این‌ها کافی است: شماره، تلگرام، UID یا ایمیل کاربر.</div><div class="cv-ty">'+CVT.map(function(a){return '<button class="chip" data-cvt="'+a[0]+'" aria-pressed="'+(f.type===a[0])+'">'+a[1]+'</button>'}).join('')+'</div>'
-  +'<label class="fl" for="cvval" id="cvvl">'+t[1]+' کاربر</label><input type="text" class="cv-in" id="cvval" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+t[2]+'" value="'+esc(f.val)+'">'
-  +'<label class="fl" for="cvbal">موجودی اعلامی (دلار)</label><input type="text" class="cv-in" id="cvbal" dir="ltr" inputmode="decimal" autocomplete="off" placeholder="1200" value="'+esc(f.bal)+'">'
-  +'<button class="btn y" id="cvsend" style="width:100%;margin-top:14px"'+(CV.sending?' disabled':'')+'>'+(CV.sending?'در حال ارسال…':'ارسال برای بررسی')+'</button></section>';
- }
- if(CV.err)h+='<div class="mo-warn">⚠️ '+esc(CV.err)+'</div>';
- var c=function(s){return rows.filter(function(r){return r.st===s}).length};
- h+='<section class="rp-card"><div class="rp-ch"><b>نتیجهٔ اعلام‌ها</b></div>'+(CV.rows?(rows.length?'<div class="rp-sub">'+c('wait')+' در انتظار • '+c('ok')+' تأیید • '+c('no')+' ثبت‌نام نشده</div>'+cvRowsHtml(rows):'<div class="empty">هنوز تبدیلی اعلام نشده</div>'):'<div class="empty">در حال دریافت…</div>')+'</section>';
- return h;
-}
-/* کارت بالای پنل گزارش */
-function cvAdmin(){
- var p=cvPend(),d=(CV.rows||[]).filter(function(r){return r.st!=='wait'}).sort(function(a,b){return a.done<b.done?1:-1});
- var h='<section class="rp-card cv-a'+(p.length?' on':'')+'" id="rp-cv"><div class="rp-ch"><b>اعلام تبدیل کارشناس‌ها</b>'+(p.length?'<span class="cv-n">'+p.length+' مورد برای بررسی</span>':(CV.rows?'<span class="rp-sub" style="margin:0">همه بررسی شده ✓</span>':''))+'</div>';
- if(CV.err)h+='<div class="mo-warn">⚠️ '+esc(CV.err)+'</div>';
- if(!CV.rows&&!CV.err)h+='<div class="rp-sub">در حال دریافت…</div>';
- h+='<div class="cv-g">'+p.map(function(r){var v=CV.bal[r.id]||'',b=cvPick(v),w=!!CV.wait[r.id];
-  return '<div class="cv-c"><div class="cv-h"><b>'+esc(NAMES[r.ex]||r.ex)+'</b><small>'+cvWhen(r.at)+'</small></div><div class="cv-v"><span><small>'+cvTName(r.type)+'</small><b dir="ltr">'+esc(r.val)+'</b></span><button class="btn alt" data-cvcp="'+esc(r.val)+'">'+IC.copy+' کپی</button></div><div class="cv-q">موجودی اعلامی: <b>'+cvMoney(r.claim)+'</b></div>'
-  +(CV.can?'<label class="fl" for="cvb_'+r.id+'">موجودی از بات (دلار)</label><div class="cv-b"><input type="text" class="cv-in" id="cvb_'+r.id+'" data-cvb="'+esc(r.id)+'" dir="ltr" inputmode="decimal" autocomplete="off" value="'+esc(v)+'"><button class="btn alt" data-cvps="'+esc(r.id)+'">پیست</button></div><div class="cv-d" id="cvd_'+r.id+'">'+cvDiff(b,r)+'</div><div class="cv-bt"><button class="btn cv-ok" data-cvok="'+esc(r.id)+'"'+(b==null||w?' disabled':'')+'>'+(w?'…':'تأیید')+'</button><button class="btn cv-no" data-cvno="'+esc(r.id)+'"'+(w?' disabled':'')+'>ثبت‌نام نشده</button></div>':'')+'</div>'}).join('')+'</div>';
- if(d.length){
-  var ex={};(CV.rows||[]).forEach(function(r){var o=ex[r.ex]||(ex[r.ex]={ok:0,no:0,wait:0});o[r.st]++});
-  h+='<details class="cv-dt" id="cvdt"'+(CV.open?' open':'')+'><summary>بررسی‌شده‌ها ('+d.length+')</summary><div class="rp-sub">'+Object.keys(ex).map(function(k){return esc(bFirst(NAMES[k]||k))+': '+ex[k].ok+' تأیید، '+ex[k].no+' رد'}).join(' • ')+'</div>'+cvRowsHtml(d,true)+'</details>';
- }
- return h+'</section>';
-}
-function cvDiff(b,r){return b==null?'':b===r.claim?'<span class="g">با عدد کارشناس یکی است</span>':'<span class="w">با عدد کارشناس '+cvMoney(Math.abs(Math.round((b-r.claim)*100)/100))+' فرق دارد؛ با '+cvMoney(b)+' تأیید می‌شود</span>'}
-function cvSync(id){var r=(CV.rows||[]).filter(function(x){return x.id===id})[0];if(!r)return;var b=cvPick(CV.bal[id]||''),d=$('cvd_'+id),o=document.querySelector('[data-cvok="'+id+'"]');if(d)d.innerHTML=cvDiff(b,r);if(o)o.disabled=b==null||!!CV.wait[id]}
-function cvSend(){
- if(CV.sending||ro()||cvBoss())return;var f=CV.f;
- if(!f.val.trim()){toast('شناسهٔ کاربر را بنویس');return}
- if(cvNum(f.bal)==null){toast(CVERR.bad_claim);return}
- if(!f.id)f.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- CV.sending=1;render();
- rpc({action:'convAdd',id:f.id,type:f.type,val:f.val,claim:cvNum(f.bal)}).then(function(r){CV.sending=0;if(r&&r.ok){cvTake(r);CV.f={type:f.type,val:'',bal:'',auto:1,id:''};toast('ارسال شد؛ نتیجه همین‌جا می‌آید')}else toast((r&&CVERR[r.error])||'ارسال نشد، دوباره بزن');render()})
- .catch(function(){CV.sending=0;render();toast('ارسال نشد؛ اینترنت را چک کن و دوباره بزن')});
-}
-function cvSet(id,st){
- if(!CV.can||CV.wait[id])return;var b=cvPick(CV.bal[id]||'');if(st==='ok'&&b==null){toast(CVERR.bad_balance);return}
- CV.wait[id]=1;render();
- rpc({action:'convSet',id:id,st:st,bal:st==='ok'?b:''}).then(function(r){delete CV.wait[id];if(r&&r.ok){cvTake(r);if(st!=='wait')delete CV.bal[id];toast(st==='ok'?'تأیید شد ✓':st==='no'?'ثبت شد: ثبت‌نام انجام نشده':'برگشت به صف بررسی')}else toast((r&&CVERR[r.error])||'ثبت نشد، دوباره بزن');render()})
- .catch(function(){delete CV.wait[id];render();toast('ثبت نشد؛ اینترنت را چک کن')});
-}
-document.addEventListener('input',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('cv-in'))return;
- if(t.id==='cvbal'){CV.f.bal=t.value;return}
- if(t.id==='cvval'){CV.f.val=t.value;if(CV.f.auto){var g=cvGuess(t.value);if(g&&g!==CV.f.type){CV.f.type=g;document.querySelectorAll('[data-cvt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cvt')===g)});$('cvvl').textContent=cvTName(g)+' کاربر'}}return}
- var id=t.getAttribute('data-cvb');if(id){CV.bal[id]=t.value;cvSync(id)}});
-document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='cvdt')CV.open=e.target.open},true);
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target:null,b;if(!t)return;
- if(b=t.closest('[data-cvt]')){CV.f.type=b.getAttribute('data-cvt');CV.f.auto=0;render();return}
- if(t.closest('#cvsend')){cvSend();return}
- if(b=t.closest('[data-cvcp]')){copyText(b.getAttribute('data-cvcp'),'کپی شد؛ در بات بفرست');return}
- if(b=t.closest('[data-cvps]')){var id=b.getAttribute('data-cvps'),inp=$('cvb_'+id),man=function(){inp.focus();toast('داخل کادر نگه دار و Paste را بزن')};
-  if(!navigator.clipboard||!navigator.clipboard.readText){man();return}
-  navigator.clipboard.readText().then(function(x){var n=cvPick(x);if(n==null){toast('در متن کپی‌شده عدد موجودی پیدا نشد');return}CV.bal[id]=String(n);var i2=$('cvb_'+id);if(i2)i2.value=String(n);cvSync(id)}).catch(man);return}
- if(b=t.closest('[data-cvok]')){cvSet(b.getAttribute('data-cvok'),'ok');return}
- if(b=t.closest('[data-cvno]')){cvSet(b.getAttribute('data-cvno'),'no');return}
- if(b=t.closest('[data-cvundo]')){var u=b.getAttribute('data-cvundo'),row=(CV.rows||[]).filter(function(x){return x.id===u})[0];if(row&&row.bal!=null)CV.bal[u]=String(row.bal);cvSet(u,'wait');return}
- if(t.closest('#cvfrom')){if(!cur||needReason(e))return;var ph=shownPhone(cur.phone);autoSave(true);clearDraft();qsnap=null;$('sheet').classList.remove('open');CV.f={type:'phone',val:ph,bal:'',auto:0,id:''};tab='conv';render();$('main').scrollTop=0;return}
-});
-setInterval(function(){if(document.visibilityState==='visible')cvLoad()},45000);
-(function(){var st=document.createElement('style');st.textContent='.cv-ty{display:flex;gap:6px;flex-wrap:wrap}.cv-ty .chip{padding:6px 12px}label.fl{display:block}.cv-r{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--ice2)}.cv-l{min-width:0;flex:1 1 170px}.cv-l b{display:block;text-align:right;overflow-wrap:anywhere;font-size:15px}.cv-l small,.cv-h small,.cv-v small{color:var(--mute);font-size:12px}.cv-e{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cv-p{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}.cv-p.ok{background:#16a34a;color:#fff}.cv-p.no{background:#c62828;color:#fff}.cv-p.wt{border:1.5px solid var(--yellow);color:var(--tx)}.cv-a.on{border-color:var(--red)}.cv-n{background:#c62828;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}.cv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}.cv-c{border:1.5px solid var(--ice2);border-radius:14px;padding:12px}.cv-h,.cv-v{display:flex;justify-content:space-between;align-items:center;gap:8px}.cv-v{margin:8px 0}.cv-v span{min-width:0}.cv-v b{display:block;font-size:17px;overflow-wrap:anywhere}.cv-v .btn,.cv-b .btn{flex:none;min-height:42px;padding:8px 14px;font-size:14px}.cv-q{font-size:14px}.cv-b{display:flex;gap:8px}.cv-b input{flex:1;min-width:0}.cv-d{font-size:12px;min-height:22px;margin-top:4px}.cv-d .g{color:#22a35a}.cv-d .w{color:var(--tx);border-inline-start:3px solid var(--yellow);padding-inline-start:6px}.cv-bt{display:flex;gap:8px;margin-top:6px}.cv-bt .btn{min-height:44px;padding:8px;font-size:14px}.cv-bt .cv-ok{background:#16803c;color:#fff}.cv-bt .cv-no{background:transparent;color:var(--tx);border:1.5px solid #c62828}.btn[disabled]{opacity:.45;cursor:default}.cv-dt{margin-top:12px}.cv-dt summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}';document.head.appendChild(st)})();
 
 /* ---------- گزارش مدیر ---------- */
 var REP={leads:[],leadsNew:[],from:'',to:'',rows:null,at:0,busy:0,err:'',period:'week',tab:'all',tabs:[]};
@@ -1541,7 +1436,7 @@ document.addEventListener('click',function(e){if(e.target.closest&&e.target.clos
  function chk(){if(DEMO||document.visibilityState!=='visible'||Date.now()-last<60000)return;last=Date.now();
   fetch('./index.html',{method:'HEAD',cache:'no-store'}).then(function(r){var t=r.ok&&(r.headers.get('etag')||r.headers.get('last-modified'));if(!t)return;t=t.replace(/^W\//,'');
    if(tag===null){tag=t;return}
-   if(t===tag||cvTyping()||CV.f.val||CV.sending||Object.keys(CV.bal).length||$('sheet').classList.contains('open')||cur&&draft||queue.length)return;
+   if(t===tag||$('sheet').classList.contains('open')||cur&&draft||queue.length)return;
    location.reload()}).catch(function(){})}
  chk();document.addEventListener('visibilitychange',chk);setInterval(chk,300000)})();
 document.addEventListener('change',function(e){if(!e.target||e.target.id!=='sdate')return;var v=e.target.value;if(!v)return;var q=v.split('-');STATDAY=jfull(new Date(+q[0],+q[1]-1,+q[2],12));render()});
