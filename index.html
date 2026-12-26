@@ -553,7 +553,7 @@ function tabCnt(t){var c=window.__tcache&&window.__tcache['me|'+t],a=t===tabName
  return '<span class="tcn">'+(left==null?'…':'مانده <i>'+left+'</i>'+(all==null?'':' از کل <i>'+all+'</i>'))+'</span>'}
 function tlgCard(l,i){
  var nm=l.name||'بدون نام',id=String(l.tg||'').replace(/^@/,'').trim(),ph=digits(l.phone),
-  link=id?'https://t.me/'+encodeURIComponent(id):(ph?'https://t.me/+'+(isForeign(l.phone)?ph:'98'+ph.slice(-10)):''),meta=[];
+  link=id?'https://t.me/'+encodeURIComponent(id):(ph?'tg://resolve?phone='+(isForeign(l.phone)?ph:'98'+ph.slice(-10)):''),meta=[];
  if(regText(l))meta.push(esc(regText(l)));
  meta.push(l.capital?'<bdi dir="ltr" class="cap">$'+esc(l.capital)+'</bdi>':'<span class="muted">موجودی نامشخص</span>');
  return '<div class="card me tlg'+(l.done?' dn':'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+newTag(l)+'</div><div class="ph">'+(l.phone?'<span class="cpy" dir="ltr" data-cp="'+esc(shownPhone(l.phone))+'">'+esc(shownPhone(l.phone))+'</span>':'')+(l.tg?'<span class="tgid cpy" dir="ltr" data-cp="'+esc(l.tg)+'">'+esc(l.tg)+'</span>':'')+'</div><div class="meta">'+meta.join(' • ')+'</div></div><button type="button" class="wdn'+(l.done?' on':'')+'" data-wdph="'+esc(l.phone)+'" aria-label="تیک" title="تیک">✓</button>'+(link?'<a class="callbtn tgb" href="'+esc(link)+'" target="_blank" rel="noopener" aria-label="پیام تلگرام به '+esc(nm)+'">'+TGI+'</a>':'')+'</div>';
@@ -851,7 +851,7 @@ function buildForm(){
  h+='<div class="acts"><button class="btn alt" id="cp">'+IC.copy+' کپی شماره</button>';
  if(cur.tg)h+='<button class="btn alt" id="cptg">'+IC.copy+' کپی آیدی</button><a class="btn alt" href="https://t.me/'+esc(cur.tg.replace(/^@/,''))+'" target="_blank" rel="noopener">'+IC.send+' تلگرام</a>';
  h+='</div><div class="hint">'+(cur.tg?'آیدی تلگرام: <span dir="ltr">'+esc(cur.tg)+'</span> • ':'')+'هر انتخاب خودکار در شیت ذخیره می‌شود';
- h+='</div></div>';if(!cur.tg&&!fr)h+='<a class="cal" target="_blank" rel="noopener" href="https://t.me/+'+esc('98'+localIR(cur.phone).replace(/^0/,''))+'">'+IC.send+' امتحان تلگرام با همین شماره</a>';
+ h+='</div></div>';if(!cur.tg&&!fr)h+='<a class="cal" target="_blank" rel="noopener" href="tg://resolve?phone='+esc('98'+localIR(cur.phone).replace(/^0/,''))+'">'+IC.send+' امتحان تلگرام با همین شماره</a>';
  if(cur.convDate)h+='<div class="prev lv2b">🎉 این کاربر لول 2 شده</div>';
  if(cur.tries)h+='<div class="prev">آخرین تماس: '+esc([cur.callDate,cur.callTime,cur.status,cur.result].filter(Boolean).join(' • '))+'</div>';
  h+=stageBar(cur,true);
