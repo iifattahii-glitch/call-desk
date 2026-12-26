@@ -674,6 +674,29 @@ function nums(arr){
  };
 }
 function redials(a){return a.filter(function(l){return Number(l.tries)!==1})}
+/* تفکیک تماس‌ها به تفکیک تب و منبع برای متن گزارش (از همهٔ تب‌های شیت) */
+var SRCM={},SRCAT={},SRCBUSY={};
+function srcLab(l){return srcName((String(l.source||'').trim()||'بدون منبع')+' / '+(String(l.landing||'').trim()||'بدون لندینگ'))}
+function srcIndex(tn,arr){arr.forEach(function(l){var k=p10(l.phone);if(k)SRCM[(viewAs||'')+'|'+tn+'|'+k]=srcLab(l)})}
+function srcReady(tn){return tn===tabName||!!SRCAT[(viewAs||'')+'|'+tn]}
+function loadSrc(tl){
+ srcIndex(tabName,leads);if(DEMO||!code)return;
+ tl.forEach(function(tn){var kk=(viewAs||'')+'|'+tn;
+  if(!tn||tn===tabName||SRCBUSY[kk]||Date.now()-(SRCAT[kk]||0)<120000)return;
+  SRCBUSY[kk]=1;
+  api({action:'leads',tab:tn}).then(function(r){SRCBUSY[kk]=0;if(!r||!r.ok||!r.leads)return;SRCAT[kk]=Date.now();srcIndex(tn,r.leads);var pr=$('reptext');if(pr&&!$('sheet').classList.contains('open'))pr.textContent=buildReport(repMode)}).catch(function(){SRCBUSY[kk]=0})
+ })
+}
+function breakLines(rows){
+ var calls=rows.filter(isCall),out=[];if(!calls.length)return out;
+ var tl=[];calls.forEach(function(l){if(l.tab&&tl.indexOf(l.tab)<0)tl.push(l.tab)});
+ loadSrc(tl);
+ var grp=function(kf){var m={},o=[];calls.forEach(function(l){var k=kf(l);if(!m[k]){m[k]=[];o.push(k)}m[k].push(l)});return o.map(function(k){return [k,m[k]]}).sort(function(a,b){return b[1].length-a[1].length})};
+ var line=function(g){return '• '+g[0]+': '+g[1].length+' تماس، '+g[1].filter(function(l){return l.status==='پاسخ داد'}).length+' پاسخ'};
+ out.push('📂 تماس‌ها به تفکیک تب:');grp(function(l){return l.tab||'نامشخص'}).forEach(function(g){out.push(line(g))});
+ if(tl.every(srcReady)){out.push('');out.push('🧲 تماس‌ها به تفکیک منبع:');grp(function(l){return SRCM[(viewAs||'')+'|'+l.tab+'|'+(l.k||p10(l.phone))]||'منبع نامشخص'}).forEach(function(g){out.push(line(g))})}
+ return out;
+}
 function buildReport(mode){
  if(viewAs==='me')return myReport(mode);
  var who=viewAs?viewName():(NAMES[expert]||expert||'کارشناس'),now=new Date(),L=[];
@@ -691,6 +714,7 @@ function buildReport(mode){
   L.push('💬 تعداد مکالمه مؤثر (پرزنت): '+n.eff);
   L.push('🔗 تعداد ارسال لینک: '+n.link);
   L.push('✅ تعداد تبدیل: '+lvN(AR,jk));
+  L.push('');breakLines(rw).forEach(function(x){L.push(x)});
   L.push('');L.push('به تفکیک روز:');
   days.forEach(function(d,i){var x=nums(AR.filter(function(l){return jd(l.callDate)===jk[i]}));L.push('• '+WD[d.getDay()]+' '+keys[i]+': '+x.calls+' تماس، '+x.ans+' پاسخ، '+x.link+' لینک، '+lvN(AR,[jk[i]])+' تبدیل')});
  }else{
@@ -702,6 +726,7 @@ function buildReport(mode){
   L.push('📌 شماره/آیدی جدید: '+n2.fresh);
   L.push('🔁 تماس مجدد: '+(n2.calls-n2.fresh));
   L.push('⏱ زمان مکالمه (فقط پاسخ‌داده، ساعت:دقیقه:ثانیه): '+hms(talkSec(rd))+' • از این، تماس مجدد: '+hms(talkSec(redials(rd))));
+  L.push('');breakLines(rd).forEach(function(x){L.push(x)});
   L.push('');L.push('📞 تعداد افراد پاسخ‌داده‌شده: '+n2.ans);
   L.push('');L.push('💬 تعداد مکالمه مؤثر (پرزنت): '+n2.eff);
   L.push('');L.push('🔗 تعداد ارسال لینک: '+n2.link);
