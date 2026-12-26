@@ -388,7 +388,7 @@ function ordTabs(a){if(viewAs!=='me'||!a)return a;var o=['Mentoring','Welcome','
 function newTag(l){if(viewAs!=='me')return '';var x=jd(String(l.reg||'').trim());return x&&x>=plusJ(-7)&&x<=plusJ(0)?'<span class="tag nw">جدید</span>':''}
 function regText(l){
  var raw=String(l.reg||'').trim();if(!raw)return '';
- var x=jd(raw);if(!x)return 'ثبت: '+raw;
+ var x=jd(raw);if(!x)return /^\u2067?[⛔⚠]/.test(raw)?raw:'ثبت: '+raw;
  var q=x.split('/'),t=(+q[2])+' '+MONTHS[+q[1]-1];
  var dn=-1;for(var i=0;i<=400;i++){if(plusJ(-i)===x){dn=i;t+=i===0?' (امروز)':i===1?' (دیروز)':' ('+i+' روز پیش)';break}}
  if(viewAs==='me'&&dn>=0)return dn===0?'امروز':dn+' روز';
@@ -539,13 +539,15 @@ function stageBar(l,big){
 }
 function wkDone(l){return l.status==='پاسخ داد'&&bWeek(0).indexOf(jdPast(l.callDate))>=0?1:0}
 function capN(l){return parseFloat(String(l.capital||'').replace(/[^\d.\-]/g,''))||0}
+/* ضربدر: فقط برای کسی که علامت ⛔ دارد (l.out از سرور) */
+function dropBtn(l){return viewAs==='me'&&l.out&&l.phone?'<button type="button" class="wdx" data-dxph="'+esc(l.phone)+'" aria-label="حذف از این تب" title="حذف از این تب">✕</button>':''}
 function card(l,i){
  if(viewAs==='me'&&tabName==='Mentoring TLG')return tlgCard(l,i);
  var nm=l.name||'بدون نام',fr=isForeign(l.phone),p=pinfo(l);
  var btn=fr?'<a class="callbtn wa" href="'+esc(waLink(l.phone))+'" target="_blank" rel="noopener" data-call="'+l.row+'" aria-label="واتساپ '+esc(nm)+'">'+IC.chat+'</a>'
   :'<a class="callbtn" target="_blank" rel="noopener" href="tel:'+esc(localIR(l.phone))+'" data-call="'+l.row+'" aria-label="تماس با '+esc(nm)+'">'+IC.phone+'</a>';
  var meta=[];if(viewAs!=='me'&&regText(l))meta.push('🗓 '+esc(regText(l)));if(l.capital)meta.push((viewAs==='me'?'':'سرمایه: ')+'<bdi dir="ltr" class="cap'+(viewAs==='me'&&tabName==='Mentoring'?(capN(l)>=400?' capb':' capr'):'')+'">'+(viewAs==='me'?'$':'')+esc(l.capital)+'</bdi>');else if(viewAs==='me')meta.push('<span class="muted">موجودی نامشخص</span>');if(viewAs==='me'&&regText(l))meta.push(esc(regText(l)));if(l.tries&&viewAs!=='me')meta.push(l.tries+(viewAs==='me'?' Tries':' تلاش'));if(viewAs!=='me'&&jd(l.callDate))meta.push((viewAs==='me'?'Last: ':'آخرین: ')+esc(l.callDate)+(l.callTime?' '+esc(l.callTime):''));if(viewAs!=='me'&&l.nextJ&&!closed(l))meta.push((viewAs==='me'?'Follow-up: ':'پیگیری: ')+'<bdi dir="ltr">'+esc(l.nextJ.slice(5)+(l.nextT?' '+l.nextT:''))+'</bdi>');var pc=viewAs!=='me'&&!l.tries&&prevCall(l);if(pc)meta.push('⚠️ قبلاً در «'+esc(pc)+'» تماس گرفته شده');if(viewAs!=='me'&&isConv(l))(l.convDate||meta.push(ourConv(l)?'✅ تبدیل (ثبت ما)':'✅ تبدیل (خودش ثبت‌نام کرده)'));
- return '<div role="button" tabindex="0" class="card'+(viewAs==='me'?' me'+(l.done?' dn':''):'')+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+newTag(l)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(l.convDate?'<span class="tag lv2">🎉 لول 2 شد</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph">'+(l.phone?'<span class="cpy" dir="ltr" data-cp="'+esc(shownPhone(l.phone))+'">'+esc(shownPhone(l.phone))+'</span>':'')+(l.tg?'<span class="tgid cpy" dir="ltr" data-cp="'+esc(l.tg)+'">'+esc(l.tg)+'</span>':'')+'</div>'+''+(viewAs==='me'?'':stageBar(l))+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+(viewAs==='me'?'':stPill(l))+(viewAs==='me'?'<button type="button" class="wdn'+(l.done?' on':'')+'" data-wdph="'+esc(l.phone)+'" aria-label="تیک" title="تیک">✓</button>':'')+btn+'</div>';
+ return '<div role="button" tabindex="0" class="card'+(viewAs==='me'?' me'+(l.done?' dn':''):'')+(p?' pr '+p.c:'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+newTag(l)+(p?'<span class="tag '+p.c+'" dir="auto">'+esc(p.label||'اولویت')+'</span>':'')+(l.convDate?'<span class="tag lv2">🎉 لول 2 شد</span>':'')+(fr?'<span class="tag ice">خارجی</span>':'')+'</div><div class="ph">'+(l.phone?'<span class="cpy" dir="ltr" data-cp="'+esc(shownPhone(l.phone))+'">'+esc(shownPhone(l.phone))+'</span>':'')+(l.tg?'<span class="tgid cpy" dir="ltr" data-cp="'+esc(l.tg)+'">'+esc(l.tg)+'</span>':'')+'</div>'+''+(viewAs==='me'?'':stageBar(l))+(meta.length?'<div class="meta">'+meta.join(' • ')+'</div>':'')+'</div>'+(viewAs==='me'?'':stPill(l))+(viewAs==='me'?'<button type="button" class="wdn'+(l.done?' on':'')+'" data-wdph="'+esc(l.phone)+'" aria-label="تیک" title="تیک">✓</button>':'')+dropBtn(l)+btn+'</div>';
 }
 
 var TGI='<svg class="i" viewBox="0 0 24 24"><path d="M2.5 11.6 21 4.3c.9-.3 1.6.2 1.3 1.5l-3.2 14.6c-.2 1-.8 1.3-1.6.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.7-7.9c.4-.3-.1-.5-.6-.2L7.9 13.8 3.2 12.3c-1-.3-1-1 .2-1.5z"/></svg>';
@@ -556,7 +558,7 @@ function tlgCard(l,i){
   link=id?'https://t.me/'+encodeURIComponent(id):(ph?'tg://resolve?phone='+(isForeign(l.phone)?ph:'98'+ph.slice(-10)):''),meta=[];
  if(regText(l))meta.push(esc(regText(l)));
  meta.push(l.capital?'<bdi dir="ltr" class="cap">$'+esc(l.capital)+'</bdi>':'<span class="muted">موجودی نامشخص</span>');
- return '<div class="card me tlg'+(l.done?' dn':'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+newTag(l)+'</div><div class="ph">'+(l.phone?'<span class="cpy" dir="ltr" data-cp="'+esc(shownPhone(l.phone))+'">'+esc(shownPhone(l.phone))+'</span>':'')+(l.tg?'<span class="tgid cpy" dir="ltr" data-cp="'+esc(l.tg)+'">'+esc(l.tg)+'</span>':'')+'</div><div class="meta">'+meta.join(' • ')+'</div></div><button type="button" class="wdn'+(l.done?' on':'')+'" data-wdph="'+esc(l.phone)+'" aria-label="تیک" title="تیک">✓</button>'+(link?'<a class="callbtn tgb" href="'+esc(link)+'" target="_blank" rel="noopener" aria-label="پیام تلگرام به '+esc(nm)+'">'+TGI+'</a>':'')+'</div>';
+ return '<div class="card me tlg'+(l.done?' dn':'')+'" style="--d:'+Math.min(i||0,12)*28+'ms" data-id="'+l.row+'"><div class="who"><div class="nm">'+esc(nm)+newTag(l)+'</div><div class="ph">'+(l.phone?'<span class="cpy" dir="ltr" data-cp="'+esc(shownPhone(l.phone))+'">'+esc(shownPhone(l.phone))+'</span>':'')+(l.tg?'<span class="tgid cpy" dir="ltr" data-cp="'+esc(l.tg)+'">'+esc(l.tg)+'</span>':'')+'</div><div class="meta">'+meta.join(' • ')+'</div></div><button type="button" class="wdn'+(l.done?' on':'')+'" data-wdph="'+esc(l.phone)+'" aria-label="تیک" title="تیک">✓</button>'+dropBtn(l)+(link?'<a class="callbtn tgb" href="'+esc(link)+'" target="_blank" rel="noopener" aria-label="پیام تلگرام به '+esc(nm)+'">'+TGI+'</a>':'')+'</div>';
 }
 /* ---------- گزارش پنل Amin ---------- */
 var MYT=[['dist','توزیع شماره بین کارشناس‌ها'],['team','کنترل کارکرد کارشناس‌ها'],['sup','پاسخ پشتیبانی تلگرام'],['reg','تأیید ثبت‌نام بروکر و دسترسی'],['vip','چک کانال VIP'],['msg','پیام آماده و محتوا'],['meet','جلسه یا منتورینگ گروهی']];
@@ -1467,7 +1469,25 @@ function wSend(){
 }
 setInterval(wSend,5000);
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.wdn,#wdone'):null;if(!b)return;e.stopPropagation();e.preventDefault();
- if(b.id==='wdone'){if(cur)wdDone(cur.phone,true)}else wdDone(b.getAttribute('data-wdph'),false)},true);
+  if(b.id==='wdone'){if(cur)wdDone(cur.phone,true)}else wdDone(b.getAttribute('data-wdph'),false)},true);
+/* حذف از تب با ضربدر: همان لحظه از صفحه می‌رود؛ تا چند ثانیه «برگردان» دارد. اگر سرور ثبت نکند، خودش برمی‌گردد */
+(function(){
+ var st=document.createElement('style');st.textContent='.wdx{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--red,#c0392b);background:transparent;color:var(--red,#c0392b);font-size:17px;line-height:1;margin-inline:0 6px;cursor:pointer}.wdx:active{background:var(--red,#c0392b);color:#fff}.toast .undo{margin-inline-start:12px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;font:inherit;padding:4px 14px;cursor:pointer}';document.head.appendChild(st);
+ var paint=function(){if(window.__tcache)window.__tcache['me|'+tabName]=leads;sset('ca-leads',leads);var m=$('main'),y=m.scrollTop;render();m.scrollTop=y};
+ var send=function(tab,phone,undo){return api({action:'drop',tab:tab,phone:phone,undo:undo}).then(function(r){if(!r||!r.ok)throw 0})};
+ var drop=function(phone){
+  var ph=digits(phone),tab=tabName,gone=leads.filter(function(x){return digits(x.phone)===ph&&x.out});if(!gone.length)return;
+  leads=leads.filter(function(x){return gone.indexOf(x)<0});paint();
+  var back=function(){if(tabName===tab){leads=leads.concat(gone);paint()}};
+  var sent=send(tab,phone,false);
+  sent.catch(function(){back();toast('حذف ثبت نشد، دوباره بزن')});
+  toast((gone[0].name||'این نفر')+' از این تب حذف شد');
+  var e=$('toast'),b=document.createElement('button');b.type='button';b.className='undo';b.textContent='برگردان';e.appendChild(b);e.style.pointerEvents='auto';
+  clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('show');e.style.pointerEvents=''},6000);
+  b.addEventListener('click',function(){back();e.style.pointerEvents='';toast('برگشت');sent.then(function(){return send(tab,phone,true)}).then(function(){fetchLeads(true)}).catch(function(){fetchLeads(true)})});
+ };
+ document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.wdx'):null;if(!b)return;e.stopPropagation();e.preventDefault();drop(b.getAttribute('data-dxph'))},true);
+})();
 })(); /* پایان بستهٔ اصلی: کدهای بعد از boot هم داخل همین بسته‌اند تا به leads/api/digits دسترسی داشته باشند */
 </script>
 </body>
