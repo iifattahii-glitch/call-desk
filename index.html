@@ -713,7 +713,7 @@ function buildReport(mode){
 }
 var filterSet=0;
 function prevCall(l){var k=p10(l.phone);if(!k)return '';var a=allRows().filter(function(x){return x.k===k&&(x.tries||x.status||x.result||jd(x.callDate))&&!(x.tab===tabName&&x.row===l.row)})[0];return a?a.tab:''}
-function fil(l,k){if(viewAs==='me')return true;if(k==='new')return !l.tries&&!isConv(l)&&!prevCall(l);if(k==='retry')return l.tries&&isTodo(l);if(k==='hot')return prio(l)>0&&isTodo(l);if(k==='recent')return l.tries>0;if(k==='conv')return isConv(l);return true}
+function fil(l,k){if(viewAs==='me')return true;if(k==='new')return !l.tries&&!isConv(l);if(k==='retry')return l.tries&&isTodo(l);if(k==='hot')return prio(l)>0&&isTodo(l);if(k==='recent')return l.tries>0;if(k==='conv')return isConv(l);return true}
 function isDue(l){if(!l.nextJ||closed(l))return false;var tj=jfull(new Date());if(l.nextJ>tj)return false;if(!isToday(l.callDate))return true;return l.nextJ===tj&&(l.nextT?tm(l.callTime)<l.nextT:l.status==='تماس در آینده')}
 function tm(v){var m=enD(v||'').match(/(\d{1,2}):(\d\d)/);return m?('0'+m[1]).slice(-2)+':'+m[2]:''}
 /* تایم‌ست‌های امروز از همه تب‌ها؛ done یعنی بعد از آن ساعت تماس گرفته شده */
