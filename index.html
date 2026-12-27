@@ -1237,7 +1237,7 @@ function motivHtml(){
 }
 
 /* ---------- گزارش مدیر ---------- */
-var REP={leads:[],leadsNew:[],from:'',to:'',rows:null,at:0,busy:0,err:'',period:'week',tab:'all',tabs:[]};
+var REP={leads:[],leadsNew:[],from:'',to:'',rows:null,at:0,busy:0,err:'',period:'week',tab:'all',tabs:[],ex:''};
 function rpc(b){return Promise.race([api(b),new Promise(function(_,rej){setTimeout(function(){rej(new Error('سرور جواب نداد، دوباره به‌روزرسانی را بزن'))},90000)})])}
 function repName(e){return NAMES[e.name]||e.name}
 function repLoad(force){
@@ -1284,6 +1284,8 @@ var RPL={custom:'بازه دلخواه',today:'امروز',week:'این هفته
 var RPOFF={prev1:1,prev2:2};
 function offDates(off){var s=weekDays()[0],out=[];for(var i=0;i<7;i++){var x=new Date(s);x.setDate(s.getDate()-7*off+i);out.push(x)}return out}
 function offRange(off){var w=offDates(off);return 'شنبه '+jshort(w[0])+' تا جمعه '+jshort(w[6])}
+/* گزارش یک کارشناس: همان کارت‌ها، فقط با ردیف خود او */
+function repOne(S){if(!REP.ex)return S;var o=S.filter(function(r){return r.ex===REP.ex});if(!o.length)return S;['cut','cur','prevDays'].forEach(function(k){o[k]=S[k]});return o}
 function repLabel(){if(REP.period==='custom'){var tk=jfull(new Date()),a=REP.from||tk,b=REP.to||tk;if(a>b){var z=a;a=b;b=z}return 'از '+jLabel(a)+' تا '+jLabel(b)+(REP.tab==='all'?'':' • تب '+REP.tab)}return RPL[REP.period]+(RPOFF[REP.period]?' ('+offRange(RPOFF[REP.period])+')':'')+(REP.tab==='all'?'':' • تب '+REP.tab)}
 /* روزهای بازه انتخابی و بازه هم‌طول قبل از آن */
 function repRange(){
@@ -1322,7 +1324,7 @@ function mainCard(S,col){
  var h='<div class="rp-tw"><table class="rp-dt"><thead><tr><th>کارشناس</th>'+cols.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
  S.forEach(function(r){h+='<tr><th style="color:'+col(r)+'">'+esc(bFirst(r.ex))+'</th>'+cols.map(function(c){return cell(r[c[0]],r.prev[c[0]],c[0],r.tmBad)}).join('')+'</tr>'});
  var sum=function(k,pv){return S.reduce(function(s,r){return s+(pv?r.prev[k]:r[k])},0)};
- h+='<tr class="tot"><th>کل تیم</th>'+cols.map(function(c){return cell(sum(c[0]),sum(c[0],1),c[0],S.some(function(r){return r.tmBad}))}).join('')+'</tr></tbody></table></div>';
+ if(S.length>1)h+='<tr class="tot"><th>کل تیم</th>'+cols.map(function(c){return cell(sum(c[0]),sum(c[0],1),c[0],S.some(function(r){return r.tmBad}))}).join('')+'</tr>';h+='</tbody></table></div>';
  return rcard('rp-main','خلاصه • '+esc(repLabel()),h,'تبدیل = لول 2 (هر روز خودکار چک می‌شود).'+(cmp?' عدد بزرگ مال '+(isT?'امروز':'این بازه')+'، فلش یعنی تغییر نسبت به '+oldL+'.'+(S.cut?' تماس، پاسخ و مکالمه تا همین ساعت ('+S.cut+') مقایسه می‌شود.':'')+(S.prevDays[0]<'1405/09/25'?' قبل از 25 آذر، تماسی که بعداً تکرار شده در روز اولش نیست.':''):''));
 }
 function bestCard(S,col){
@@ -1397,19 +1399,21 @@ function repHtml(){
  var h='<div class="rp-top"><div class="chips" style="flex-wrap:wrap;overflow:visible">'+[['today','امروز'],['week','این هفته'],['prev1','هفته قبل'],['prev2','2 هفته قبل'],['month','این ماه'],['all','کل'],['custom','از تاریخ تا تاریخ']].map(function(x){return '<button class="chip" data-rp="'+x[0]+'" aria-pressed="'+(REP.period===x[0])+'">'+x[1]+'</button>'}).join('')+'</div>';
  if(REP.period==='custom'){var opts=jDates(200),tk=jfull(new Date());var sel=function(id,v,lab){return '<label class="rp-sub">'+lab+' <select id="'+id+'" class="rp-day">'+opts.map(function(d){return '<option value="'+d.k+'"'+(d.k===(v||tk)?' selected':'')+'>'+esc(d.l)+'</option>'}).join('')+'</select></label>'};h+='<div class="drow">'+sel('rpfrom',REP.from,'از')+sel('rpto',REP.to,'تا')+'</div>'}
  h+='<div class="chips">'+['all'].concat(REP.tabs).map(function(t){return '<button class="chip" data-rt="'+esc(t)+'" aria-pressed="'+(REP.tab===t)+'">'+(t==='all'?'همه تب‌ها':esc(t))+'</button>'}).join('')+'</div>';
+ h+='<div class="chips">'+[''].concat(experts.map(repName)).map(function(n){return '<button class="chip" data-re="'+esc(n)+'" aria-pressed="'+(REP.ex===n)+'">'+(n?esc(n):'همه کارشناس‌ها')+'</button>'}).join('')+'</div>';
  h+='<div class="rp-tools"><button class="rp-x" data-rr="1">⟳ به‌روزرسانی</button><button class="rp-x" data-rx="html" data-all="1">خروجی کل HTML</button><button class="rp-x" data-rx="png" data-all="1">عکس کل گزارش</button>'+(REP.at?'<span class="rp-sub">آخرین دریافت '+hhmm(new Date(REP.at))+'</span>':'')+'</div></div>';
  if(REP.err&&!REP.rows)return h+'<div class="empty">گزارش دریافت نشد: '+esc(REP.err)+'</div>';
  if(REP.rows&&REP.err)h+='<div class="mo-warn">⚠️ دیتای تازه دریافت نشد؛ عددها مال ساعت '+hhmm(new Date(REP.at))+' است. دکمه «به‌روزرسانی» را بزن.</div>';
  else if(REP.rows&&REP.busy)h+='<div class="mo-note">در حال دریافت دیتای تازه… (عددها مال ساعت '+hhmm(new Date(REP.at))+')</div>';
- if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخه گزارش 14</small></div>';
- var S=repRows(),col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
- return h+'<div id="rp-body">'+mainCard(S,col)+bestCard(S,col)+progressCard(S,col)+dayCards(S,col)+sourceCard(S)+reasonCard(S)+qualityCard(S)+'</div>';
+ if(!REP.rows)return h+'<div class="empty">در حال خواندن شیت هر سه کارشناس… (حدود 20 ثانیه)<br><small style="opacity:.6">نسخه گزارش 15</small></div>';
+ var S=repOne(repRows()),col=function(r){return EXC[experts.findIndex(function(e){return repName(e)===r.ex})%3]};
+ return h+'<div id="rp-body">'+mainCard(S,col)+(S.length>1?bestCard(S,col):'')+progressCard(S,col)+dayCards(S,col)+sourceCard(S)+reasonCard(S)+qualityCard(S)+'</div>';
 }
 document.addEventListener('change',function(e){var t=e.target;if(!t||(t.id!=='rpfrom'&&t.id!=='rpto'))return;REP.from=$('rpfrom').value;REP.to=$('rpto').value;render()});
 document.addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target:null;if(!t)return;
  var b=t.closest('[data-rp]');if(b){REP.period=b.getAttribute('data-rp');if(Date.now()-REP.at>30000)repLoad(true);render();return}
  b=t.closest('[data-rt]');if(b){REP.tab=b.getAttribute('data-rt');render();return}
+ b=t.closest('[data-re]');if(b){REP.ex=b.getAttribute('data-re');render();return}
  b=t.closest('[data-rr]');if(b){REP.rows=REP.rows;repLoad(true);toast('در حال دریافت گزارش…');return}
  b=t.closest('[data-rx]');if(b){repExport(b.getAttribute('data-all')?$('rp-body'):b.closest('.rp-card'),b.getAttribute('data-rx'));return}
 });
@@ -1417,12 +1421,19 @@ document.addEventListener('click',function(e){
 var XPROPS=['color','background-color','border-top-width','border-top-style','border-top-color','border-right-width','border-right-style','border-right-color','border-bottom-width','border-bottom-style','border-bottom-color','border-left-width','border-left-style','border-left-color','border-top-left-radius','border-top-right-radius','border-bottom-left-radius','border-bottom-right-radius','padding-top','padding-right','padding-bottom','padding-left','margin-top','margin-right','margin-bottom','margin-left','font-size','font-weight','font-family','line-height','display','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis','row-gap','column-gap','grid-template-columns','align-items','justify-content','text-align','white-space','direction','fill','stroke','stroke-width','opacity','vertical-align','overflow','list-style-type','width','height','min-width','box-sizing','border-collapse','position','left','right','top'];
 function xInline(s,d){var cs=getComputedStyle(s);XPROPS.forEach(function(p){var v=cs.getPropertyValue(p);if(v)d.style.setProperty(p,v)});for(var i=0;i<s.children.length&&i<d.children.length;i++)xInline(s.children[i],d.children[i])}
 function repExport(el,kind){
- if(!el)return;var cl=el.cloneNode(true);xInline(el,cl);cl.querySelectorAll('.rp-xb').forEach(function(x){x.remove()});
- var bg=getComputedStyle(document.body).backgroundColor||'#fff',fg=getComputedStyle(el).color,W=el.offsetWidth+32,H=el.offsetHeight+32+60;
+ if(!el)return;
+ /* همیشه با عرض کافی چیده می‌شود تا در گوشی هم ستونی بریده نشود */
+ var src=el,host=null;if(el.offsetWidth<720){host=document.createElement('div');host.style.cssText='position:absolute;top:0;right:0;width:720px;visibility:hidden;pointer-events:none';src=el.cloneNode(true);host.appendChild(src);el.parentNode.appendChild(host)}
+ var EW=src.offsetWidth,EH,cl=src.cloneNode(true);xInline(src,cl);
+ cl.querySelectorAll('.rp-xb').forEach(function(x){x.remove()});
+ cl.querySelectorAll('.rp-tw').forEach(function(x){x.style.overflow='visible';x.style.height='auto'});
+ cl.querySelectorAll('.rp-ch,.rp-ch>b').forEach(function(x){x.style.width='auto';x.style.whiteSpace='nowrap'});
+ EH=src.offsetHeight;var fgc=getComputedStyle(src).color;if(host)host.remove();
+ var bg=getComputedStyle(document.body).backgroundColor||'#fff',fg=fgc,W=EW+32,H=EH+32+74;
  var wrap=document.createElement('div');wrap.setAttribute('style','direction:rtl;background:'+bg+';padding:16px;width:'+W+'px;box-sizing:border-box;font-family:Vazirmatn,Vazir,Tahoma,sans-serif');
- var hd=document.createElement('div');hd.setAttribute('style','color:'+fg+';height:46px;margin-bottom:14px;line-height:1.7');hd.innerHTML='<div style="font-weight:700">گزارش عملکرد کارشناس‌ها • آکادمی فارکس فارسی</div><div style="opacity:.7;font-size:13px">'+esc(repLabel())+' • '+jfull(new Date())+'</div>';
+ var hd=document.createElement('div');hd.setAttribute('style','color:'+fg+';height:60px;margin-bottom:14px;line-height:1.7;white-space:nowrap');hd.innerHTML='<div style="font-weight:700">'+(REP.ex?'گزارش عملکرد '+esc(REP.ex):'گزارش عملکرد کارشناس‌ها')+' • آکادمی فارکس فارسی</div><div style="opacity:.7;font-size:13px">'+esc(repLabel())+' • '+jfull(new Date())+'</div>';
  wrap.appendChild(hd);wrap.appendChild(cl);
- var name='Report-'+(el.id||'part')+'-'+REP.period+'-'+jfull(new Date()).replace(/\//g,'-');
+ var name='Report-'+(REP.ex?REP.ex.replace(/\s+/g,'-')+'-':'')+(el.id||'part')+'-'+REP.period+'-'+jfull(new Date()).replace(/\//g,'-');
  if(kind==='html'){repSave(new Blob(['<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش عملکرد کارشناس‌ها</title></head><body style="margin:0;background:'+bg+';overflow-x:auto">'+wrap.outerHTML+'</body></html>'],{type:'text/html'}),name+'.html');return}
  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="100%" height="100%">'+new XMLSerializer().serializeToString(wrap)+'</foreignObject></svg>';
  var img=new Image();img.onload=function(){try{var c=document.createElement('canvas');c.width=W*2;c.height=H*2;var x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.scale(2,2);x.drawImage(img,0,0);c.toBlob(function(bl){if(bl)repSave(bl,name+'.png');else toast('عکس ساخته نشد؛ خروجی HTML را بزن')},'image/png')}catch(e){toast('عکس روی این گوشی ساخته نشد؛ خروجی HTML را بزن')}};
