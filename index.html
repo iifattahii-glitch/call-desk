@@ -426,6 +426,7 @@ function ordTabs(a){if(viewAs!=='me'||!a)return a;var o=['Today','Mentoring','We
 /* تازه‌عضو: تاریخ عضویت در 7 روز اخیر (فقط پنل Amin) */
 function newTag(l){if(viewAs!=='me')return '';var x=jd(String(l.reg||'').trim());return x&&x>=plusJ(-7)&&x<=plusJ(0)?'<span class="tag nw">جدید</span>':''}
 function regText(l){
+ if(viewAs==='me'&&!l.out&&l.l2d&&l.l2age!=null&&l.l2age<900&&(tabName==='Welcome'||l.sec==='W'))return 'لول 2: '+(l.l2age<=0?'امروز':l.l2age+' روز پیش');
  var raw=String(l.reg||'').trim();if(!raw)return '';
  var x=jd(raw);if(!x)return /^\u2067?(⛔|⚠|📞|🎯)/.test(raw)?raw:'ثبت: '+raw;
  var q=x.split('/'),t=(+q[2])+' '+MONTHS[+q[1]-1];
