@@ -1450,13 +1450,14 @@ function srcName(k){
  if(/iman/i.test(k))return 'ایمان همتی';
  if(/forex ?farsi|ig-pv|\/ ali$/i.test(k))return 'فارکس فارسی پیوی';
  if(/بات طلا/.test(k))return 'بات طلا';
+ if(/فارکس فا$/.test(k))return 'فارکس فا';
  if(/^bot \/ bot$/i.test(k))return 'بات';
  if(/بدون لندینگ/.test(k))return 'بدون لندینگ';
  if(/\/ main$/i.test(k))return 'main';
  return k;
 }
 function sourceCard(S){
- var ORD=['ایمان همتی','فارکس فارسی پیوی','سلیمانی','بات طلا','بدون لندینگ','main'],keys={};
+ var ORD=['ایمان همتی','فارکس فارسی پیوی','سلیمانی','بات طلا','فارکس فا','بدون لندینگ','main'],keys={};
  var add=function(x){if(x.src)keys[srcName(x.src)]=1};
  S.forEach(function(r){r.given.forEach(add);r.called.forEach(add);r.convR.forEach(add)});
  var list=ORD.filter(function(n){return keys[n]}).concat(Object.keys(keys).filter(function(n){return ORD.indexOf(n)<0}));if(!list.length)return '';
