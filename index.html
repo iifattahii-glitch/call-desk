@@ -447,7 +447,7 @@ function tnLoad(){
  var v=viewAs||'',now=Date.now(),t=tabs.filter(function(x,i){return x!==tabName&&now-(TNAT[v+'|'+x]||0)>(i<3?240000:1200000)})[0];if(!t)return;
  var kk=v+'|'+t;TNB=1;TNAT[kk]=now;
  api({action:'leads',tab:t}).then(function(r){TNB=0;if(!r||!r.ok){TNAT[kk]=now-(tabs.indexOf(t)<3?180000:1140000);return}if(r.tab!==t||(viewAs||'')!==v)return;
-  if(t!==tabName){var L=r.leads.map(norm),s0=onSig();window.__tcache=window.__tcache||{};window.__tcache[kk]=L;onPut(v,t,L);if($('sheet').classList.contains('open'))paintOld();if(onSig()!==s0)softRender();if(!TN[v])TN[v]=sget('ca-tn|'+v,{})||{};TN[v][t]=tnOf(L);sset('ca-tn|'+v,TN[v]);tnPaint()}
+  if(t!==tabName){var L=r.leads.map(function(l){var sv=SAVED[t+'#'+Number(l.row)%1e5];if(sv&&sv.at>=now&&digits(sv.phone)===digits(l.phone)){Object.assign(l,sv.f);delete l.nextRaw}return norm(l)}),s0=onSig();window.__tcache=window.__tcache||{};window.__tcache[kk]=L;onPut(v,t,L);if($('sheet').classList.contains('open'))paintOld();if(onSig()!==s0)softRender();if(!TN[v])TN[v]=sget('ca-tn|'+v,{})||{};TN[v][t]=tnOf(L);sset('ca-tn|'+v,TN[v]);tnPaint();if(!$('sheet').classList.contains('open')&&($('q').value.trim()||(tab==='follow'&&fuSeg==='step')||stepSig()!==XSIG))softRender()}
   setTimeout(tnLoad,400);
  }).catch(function(){TNB=0;TNAT[kk]=now-(tabs.indexOf(t)<3?180000:1140000)/* یک دقیقه بعد دوباره */});
 }
@@ -922,6 +922,82 @@ function loadStats(force){
  if(!force&&SKEY===k&&Date.now()-SAT<45000)return;
  SBUSY=1;api({action:'stats'}).then(function(r){SBUSY=0;if(r&&r.ok&&r.rows){var ss=JSON.stringify([r.rows,r.seg||[]]);var same=ss===SSIG&&SKEY===k;SSIG=ss;SROWS=r.rows.map(sRow);SEGS=segIn(r.seg);CONVL=r.conv||null;CONVK=k;SKEY=k;SAT=Date.now();if(!same)sset('cs|'+k,{rows:r.rows,seg:r.seg||[],conv:r.conv||null});if(same)return;if(!$('sheet').classList.contains('open'))softRender();else{updSub();paintHist()}}}).catch(function(){SBUSY=0});
 }
+/* ---------- 10 دی: جستجو در همه‌ی تب‌های خود کارشناس و «یک قدم تا لول 2» ---------- */
+var XQ=null,XH='',XSIG='',STEPNM='🔥 یک قدم تا لول 2';
+function exView(){return viewAs!=='me'&&!(experts.length&&!viewAs)}
+function xRows(t){return t===tabName?leads:cGet(viewAs,t)}
+function xMiss(){return tabs.filter(function(t){return !xRows(t)&&!tnGet(t)})}
+function nz(v){return enD(v).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200e\u200f]/g,' ').replace(/\s+/g,' ').trim()}
+function xFind(q){
+ var t0=nz(q),d='',out=[];if(!t0)return out;
+ if(/^[\d+\s()\-]+$/.test(t0)){d=digits(t0).replace(/^0+/,'');if(d.length>10)d=d.replace(/^98/,'')}
+ [tabName].concat(tabs.filter(function(t){return t!==tabName})).forEach(function(t){
+  (xRows(t)||[]).filter(function(l){return (d&&digits(enD(l.phone)).indexOf(d)>=0)||nz(l.name+' '+l.tg).indexOf(t0)>=0})
+   .sort(function(a,b){return stg(b)-stg(a)||a.row-b.row}).forEach(function(l){out.push({t:t,l:l,row:l.row,k:p10(l.phone)})})});
+ return out;
+}
+/* کارت همان کارت همیشگی است؛ فقط اسم تب رویش می‌آید و باز شدنش از هر تبی کار می‌کند */
+function xCard(x,i,kind,why){
+ var o=tabName,ol=leads,h;try{tabName=x.t;leads=xRows(x.t)||cGet(viewAs,x.t)||ol;h=card(x.l,i)}finally{tabName=o;leads=ol}
+ return h.replace('data-id="'+x.l.row+'"',function(){return 'data-xi="'+i+'" data-xs="'+kind+'"'}).replace('data-call="'+x.l.row+'"','data-xc="1"').replace('<div class="ph">',function(){return '<div class="xtab"><b>📂 '+esc(x.t)+'</b>'+(why?'<span>'+esc(why)+'</span>':'')+'</div><div class="ph">'});
+}
+var XL={find:[],step:[]};
+function findHtml(q){
+ var a=XL.find=xFind(q),m=xMiss(),n=a.length;
+ return '<div class="sec">🔎 نتیجه در همه‌ی تب‌ها: '+n+(n>40?' (40 مورد اول؛ دقیق‌تر بنویس)':'')+'</div>'+a.slice(0,40).map(function(x,i){return xCard(x,i,'find')}).join('')+
+  (m.length?'<div class="empty">در حال خواندن '+m.map(function(t){return '«'+esc(t)+'»'}).join('، ')+'…</div>':n?'':'<div class="empty">در هیچ‌کدام از تب‌های تو پیدا نشد</div>');
+}
+/* چقدر به لول 2 نزدیک است: 1 نزدیک‌ترین؛ 0 یعنی در این فهرست نیست */
+var STEPG=['','حسابش تأیید شده؛ قدم بعد لول 2','حساب بروکر دارد؛ منتظر تأیید','بروکر انتخاب کرده یا علاقه‌اش گرم است','جواب داده و هنوز در مسیر است'];
+function stepG(l){
+ var s=stg(l),pos=/^(ارسال لینک|درحال بررسی|در حال پیگیری)$/.test(l.result),cold=l.interest==='سرد';
+ if(s===5)return 1;if(s===4)return 2;if(s===3||l.interest==='گرم')return cold?4:3;
+ return !cold&&((l.status==='پاسخ داد'&&pos)||l.interest==='متوسط')?4:0;
+}
+function stepList(){
+ if(!exView()||!tabs.length)return [];
+ var tj=jfull(new Date()),by={},bad={},out=[];
+ if(CONVL&&CONVK===(viewAs||'me'))CONVL.forEach(function(c){bad[c.k]=1});
+ allRows().forEach(function(x){if(x.k&&(isToday(x.callDate)||x.convDate||x.opened))bad[x.k]=1});
+ tabs.forEach(function(t){(xRows(t)||[]).forEach(function(l){
+  var k=p10(l.phone);if(!k)return;if(isConv(l)||(l.tries&&isToday(l.callDate))){bad[k]=1;return}if(!l.tries)return;
+  var d=jdPast(l.callDate)||'';if(!by[k]||d>by[k].d)by[k]={t:t,l:l,row:l.row,k:k,d:d}})});
+ Object.keys(by).forEach(function(k){var x=by[k],l=x.l;
+  if(bad[k]||closed(l)||l.result==='عدم تمایل'||(l.nextJ&&(l.nextJ>tj||(l.nextJ===tj&&l.nextT))))return;
+  x.g=stepG(l);if(!x.g)return;
+  x.s=(l.interest==='گرم'?4:l.interest==='متوسط'?2:l.interest==='سرد'?-2:0)+(l.status==='پاسخ داد'?2:0)+(l.nextJ?1:0)+Math.max(0,LIST.capital.indexOf(l.capital))/2;out.push(x)});
+ return out.sort(function(a,b){return a.g-b.g||b.s-a.s||(a.d<b.d?-1:a.d>b.d?1:a.row-b.row)});
+}
+/* تب‌های اصلی (ماه جاری، بات فارکس، بات طلا) وقتی هیچ شماره‌ی جدیدی ندارند */
+function mainDone(){
+ var a=[tabs[0],'بات فارکس','بات طلا'].filter(function(t,i,z){return t&&tabs.indexOf(t)>=0&&z.indexOf(t)===i});
+ return a.length&&a.every(function(t){var c=tnGet(t);return c&&!c[0]})?a:null;
+}
+function stepSig(){return exView()?stepList().length+'|'+(mainDone()?1:0):''}
+function stepBtn(n){return '<button type="button" class="stepb" data-fu="step" aria-pressed="'+(fuSeg==='step')+'"><b>'+STEPNM+'</b><span class="cnt">'+n+'</span></button>'}
+function stepHtml(q){
+ var g=0,m=xMiss(),t=nz(q),a=XL.step=stepList().filter(function(x){return !t||xFind.hit(x,q)});
+ return '<div class="busyt">از همه‌ی تب‌ها، فقط کسانی که قبلاً با آن‌ها تماس گرفته‌ای. از بالا شروع کن؛ بالاترها به لول 2 نزدیک‌ترند.</div>'+
+  a.slice(0,60).map(function(x,i){var h=x.g!==g?'<div class="sec">'+STEPG[g=x.g]+' ('+a.filter(function(y){return y.g===x.g}).length+')</div>':'';return h+xCard(x,i,'step')}).join('')+
+  (a.length>60?'<div class="sec">'+(a.length-60)+' نفر دیگر بعد از این‌ها می‌آیند.</div>':'')+
+  (m.length?'<div class="empty">در حال خواندن تب‌های دیگر…</div>':a.length?'':'<div class="empty">فعلاً کسی در این فهرست نمانده 👏</div>');
+}
+xFind.hit=function(x,q){return xFind(q).some(function(y){return y.k===x.k})};
+function stepBanner(n){
+ var a=n?mainDone():null;if(!a)return '';
+ return '<div class="stepn"><b>👏 دمت گرم! شماره‌های جدید '+a.map(function(t){return '«'+esc(t)+'»'}).join('، ')+' تمام شد</b><div>حالا با این '+n+' نفر که قبلاً با آن‌ها تماس گرفته‌ای تماس بگیر؛ به لول 2 نزدیک‌ترند و امکان تبدیلشان بالاتر است.</div><button type="button" class="btn y" data-stepgo="1">'+STEPNM+' • شروع</button></div>';
+}
+function xGet(x){var L=x.t===tabName?leads:cGet(viewAs,x.t);if(!L)return null;return L.filter(function(l){return String(l.row)===String(x.row)&&p10(l.phone)===x.k})[0]||L.filter(function(l){return p10(l.phone)===x.k})[0]||null}
+function xNextI(){if(!XQ)return -1;for(var i=XQ.i+1;i<XQ.L.length;i++){var l=xGet(XQ.L[i]);if(l&&(XQ.s==='step'?!closed(l):isTodo(l)))return i}return -1}
+function xOpen(i,call){
+ var x=XQ.L[i],l=xGet(x);if(!l){toast('این شماره جابه‌جا شده؛ یک بار رفرش کن');return}
+ if(!XH)XH=tabName;var sw=x.t!==tabName;
+ if(sw){leads=cGet(viewAs,x.t);tabName=x.t;sset('ca-tab',tabName);lastSig=''}
+ XQ.i=i;qsnap=null;openSheet(l.row);if(call)markCall();if(sw)fetchLeads(true);
+}
+/* با بستن فرم، کارشناس به همان تبی برمی‌گردد که از آن شروع کرده بود */
+function xBack(){var h=XH;XQ=null;XH='';if(!h||h===tabName||tabs.indexOf(h)<0)return;tabName=h;sset('ca-tab',h);sset('ca-lt|'+viewAs,h);leads=cGet(viewAs,h)||[];lastSig='';fetchLeads(true)}
+(function(){var st=document.createElement('style');st.textContent='.xtab{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;margin:3px 0;color:var(--mute)}.xtab b{color:var(--tx);background:var(--ice2);border-radius:7px;padding:1px 9px;font-weight:700}.stepb{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin:2px 0 12px;padding:8px 16px;border:1.5px solid var(--yellow);border-radius:14px;background:transparent;color:var(--tx);font-family:inherit;font-size:15.5px;cursor:pointer}.stepb[aria-pressed=true]{background:var(--yellow);color:var(--accInk)}.stepb .cnt{font-weight:700}.stepn{background:var(--surf);color:var(--tx);border:1.5px solid var(--yellow);border-radius:16px;padding:14px;margin-bottom:12px;line-height:1.9;font-size:14px}.stepn b{font-size:15.5px}.stepn .btn{width:100%;margin-top:10px}';document.head.appendChild(st)})();
 function render(){
  if(!$('sheet').classList.contains('open'))qsnap=null;
  if(!DEMO&&!code){$('login').classList.add('open');return}
@@ -945,14 +1021,15 @@ function render(){
   var f=[['hot','اولویت'],['new','جدید'],['retry','تماس دوباره'],['recent','تماس‌های اخیر'],['conv','تبدیلی‌ها'],['all','همه']];
   html+='<div class="chips'+(viewAs==='me'?' me4':'')+'">'+(viewAs==='me'?tabs.map(function(t){return '<button class="chip" data-xtab="'+esc(t)+'" aria-pressed="'+(t===tabName)+'">'+'<b>'+esc(t==='Today'?'اولویت امروز':t)+'</b>'+tabCnt(t)+'</button>'}).join(''):'')+(viewAs==='me'?[]:f).map(function(x){return '<button class="chip" data-f="'+x[0]+'" aria-pressed="'+(filter===x[0])+'">'+x[1]+'<span class="cnt">'+cnt(x[0])+'</span></button>'}).join('')+'</div>';
   if(viewAs==='me'&&tabName==='FTT')html+=fttBar();
+  var xq=exView()&&!!q.trim();if(!xq&&exView())html=stepBanner(stepList().length)+html;
   var arr=leads.filter(function(l){return matches(l,q)&&fil(l,filter)&&fttShow(l)});
   arr.sort(function(a,b){if(viewAs==='me'){var ca=a.done?1:0,cb=b.done?1:0;if(ca!==cb)return ca-cb;if(tabName==='Today')return leads.indexOf(a)-leads.indexOf(b);var na=capN(a),nb2=capN(b);if(na!==nb2)return nb2-na;return a.row-b.row}if(filter==='recent'){var x=jd(a.callDate)+(a.callTime||''),y=jd(b.callDate)+(b.callTime||'');return x<y?1:(x>y?-1:a.row-b.row)}return (imP(b)-imP(a))||(filter==='hot'?(((a.tries?1:0)-(b.tries?1:0))||(a.tries-b.tries)||(prio(a)-prio(b))||(stg(b)-stg(a))||(a.row-b.row)):((stg(b)-stg(a))||(a.row-b.row)))});
   order=arr.map(function(l){return l.row});
   var dn=viewAs==='me'?arr.filter(function(l){return l.done}).length:0,fd=arr.length-dn;
   if(viewAs==='me'&&tabName==='Today'){html+=planHtml()}
   if(dn)html+='<button type="button" class="dnjump" data-dnj="1">✓ '+dn+' نفر تماس‌گرفته / تیک‌خورده — نمایش ↓</button>';
-  html+=arr.length?arr.map(function(l,i){return (dn&&i===fd?'<div class="sec" id="dnsec">✓ تماس‌گرفته / تیک‌خورده ('+dn+')</div>':'')+card(l,i)}).join(''):'<div class="empty">'+(fetching&&!leads.length?'در حال دریافت…':filter==='hot'?'تماس اولویت‌دار باقی نمانده 👌 برو سراغ «جدید»':'موردی پیدا نشد')+'</div>';
-  if(q.trim())html+='<button type="button" class="btn alt gall" id="gall">🔎 جستجوی «'+esc(q.trim())+'» پیش همه‌ی کارشناس‌ها</button>';
+  if(xq)html+=findHtml(q);else html+=arr.length?arr.map(function(l,i){return (dn&&i===fd?'<div class="sec" id="dnsec">✓ تماس‌گرفته / تیک‌خورده ('+dn+')</div>':'')+card(l,i)}).join(''):'<div class="empty">'+(fetching&&!leads.length?'در حال دریافت…':filter==='hot'?'تماس اولویت‌دار باقی نمانده 👌 برو سراغ «جدید»':'موردی پیدا نشد')+'</div>';
+  if(q.trim()&&viewAs==='me')html+='<button type="button" class="btn alt gall" id="gall">🔎 جستجوی «'+esc(q.trim())+'» پیش همه‌ی کارشناس‌ها</button>';
  }else if(tab==='follow'){
   var hit=function(x){return !q||((x.name||'')+' '+(x.k||'')).toLowerCase().indexOf(q.trim().toLowerCase())>=0};
   var slots=todaySlots().filter(function(z){return z.l?matches(z.l,q):hit(z.x)});
@@ -961,7 +1038,8 @@ function render(){
   var due=dueList().filter(function(l){return !timed(l)&&matches(l,q)});
   var later=leads.filter(function(l){return l.nextJ&&!closed(l)&&l.nextJ>tj&&matches(l,q)}).sort(byNext);var oth=otherDue().filter(function(x){return !timed(x)&&hit(x)});
   order=(fuSeg==='slot'?open.filter(function(z){return z.l}).map(function(z){return z.l}):due).map(function(l){return l.row});
-  html+='<div class="chips">'+[['slot','⏰ تایم‌ست امروز',open.length],['due','بقیه',due.length+oth.length],['later','روزهای بعد',later.length]].map(function(x){return '<button class="chip" data-fu="'+x[0]+'" aria-pressed="'+(fuSeg===x[0])+'">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>'}).join('')+'</div>';
+  html+='<div class="chips">'+[['slot','⏰ تایم‌ست امروز',open.length],['due','بقیه',due.length+oth.length],['later','روزهای بعد',later.length]].map(function(x){return '<button class="chip" data-fu="'+x[0]+'" aria-pressed="'+(fuSeg===x[0])+'">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>'}).join('')+'</div>'+(exView()?stepBtn(stepList().length):'');
+  if(fuSeg==='step'&&!exView())fuSeg='slot';
   var mini=function(x,right){var other=x.tab&&x.tab!==tabName;return '<div class="mini" data-go="'+x.row+'"'+(other?' data-gtab="'+esc(x.tab)+'"':'')+'><span>'+esc(x.name||x.k||shownPhone(x.phone))+(other?' • '+esc(x.tab):'')+'</span><b dir="ltr">'+esc(right)+'</b></div>'};
   if(fuSeg==='slot'){
    var now=minsOf(hhmm(new Date()));
@@ -969,15 +1047,18 @@ function render(){
    html+=open.length?open.map(function(z,i){var df=minsOf(z.t)-now;var st=df<-10?['late','دیر شده']:df<=10?['now','الان وقتشه']:['', df<60?df+' دقیقه دیگر':Math.floor(df/60)+' ساعت'+(df%60?' و '+df%60+' دقیقه':'')+' دیگر'];
      return '<div class="slot '+st[0]+'"><b dir="ltr">'+z.t+'</b><span>'+st[1]+'</span></div>'+(z.l?card(z.l,i):mini(z.x,z.t))}).join(''):'<div class="empty">برای امروز تایم‌ست باز نداری ✅</div>';
    if(fin.length)html+='<div class="sec">انجام‌شده‌های امروز</div>'+fin.map(function(z){return mini(z.x,'✓ '+z.t)}).join('');
+  }else if(fuSeg==='step'){html+=stepHtml(q);
   }else if(fuSeg==='due'){
    html+=due.length?due.map(function(l,i){return card(l,i)+(l.nextJ<tj?'<div class="late">موعد '+esc(l.nextJ)+' گذشته</div>':'')}).join(''):(oth.length?'':'<div class="empty">پیگیری دیگری نداری ✅</div>');
    if(oth.length){html+='<div class="sec">پیگیری‌های تب‌های دیگر (بزن تا باز شود)</div>'+oth.map(function(x){return mini(x,x.nextJ)}).join('')}
   }else{
    html+=later.length?later.map(function(l){return mini(l,l.nextJ+(l.nextT?' '+l.nextT:''))}).join(''):'<div class="empty">برای روزهای بعد چیزی ثبت نشده</div>';
   }
+ if(exView()&&q.trim()&&fuSeg!=='step')html+=findHtml(q);
  }else if(tab==='report'){
   if(VIP.on&&adminHome){html+=vipHtml();$('ttl').textContent='قسمت من'}else{html+=repHtml();setTimeout(function(){repLoad()},0)}
  }else{
+  if(exView()&&q.trim())html+=findHtml(q);
   var dk=(viewAs==='me'&&STATDAY)?STATDAY:jfull(new Date()),isTd=dk===jfull(new Date());var td=allRows().filter(function(l){return jd(l.callDate)===dk});
   var ans=td.filter(function(l){return l.status==='پاسخ داد'}).length;
   var links=td.filter(function(l){return l.result==='ارسال لینک'}).length;
@@ -997,7 +1078,7 @@ function render(){
   }
   html+=DEMO?'<button class="btn alt" id="reset" style="width:100%">بازگرداندن داده‌های نمونه</button>':'<button class="btn alt" id="logout" style="width:100%">خروج</button>';
  }
- $('main').innerHTML=html;
+ XSIG=stepSig();$('main').innerHTML=html;
  $('today').textContent=ts;
  updSub();
  var nd=dueList().length+otherDue().length,nb=$('nb');if(nb){nb.textContent=nd;nb.style.display=nd?'':'none'}var tbb=document.querySelector('nav button[data-tab="report"]');if(tbb&&viewAs)tbb.style.display='none';
@@ -1196,11 +1277,12 @@ function checkVer(v){
  document.getElementById('app').appendChild(a);
 }
 var EXEC_URL='./';
-function nextLead(){if(!cur)return null;var q=qlist(),i=q.indexOf(cur.row);for(var k=i+1;k<q.length;k++){var l=byRow(q[k]);if(l&&(tab==='follow'||isTodo(l)))return l}return null}
+function nextLead(){if(!cur)return null;if(XQ){var xi=xNextI();return xi<0?null:xGet(XQ.L[xi])}var q=qlist(),i=q.indexOf(cur.row);for(var k=i+1;k<q.length;k++){var l=byRow(q[k]);if(l&&(tab==='follow'||isTodo(l)))return l}return null}
 function setCallNext(){var wb=$('wdone');if(wb)wb.style.display=(viewAs==='me'&&!ro())?'':'none';var a=$('callnext');if(!a)return;var n=nextLead();if(!n||ro()){a.style.display='none';return}a.style.display='';a.href=isForeign(n.phone)?waLink(n.phone):('tel:'+localIR(n.phone));a.dataset.row=n.row}
 /* عدم تمایل بدون دلیل نوشته‌شده اجازهٔ رد شدن ندارد */
 function needReason(e){if(ro()||!draft||!draft.touched||draft.result!=='عدم تمایل')return false;keep();var r=String(draft.reason||'').trim();if(r&&r!=='سایر')return false;e.preventDefault();toast('دلیل عدم تمایل را بنویس');var i=$('oreason');if(i){i.focus();i.scrollIntoView({block:'center'})}return true}
 function goNext(){
+ if(XQ){var xi=xNextI();if(xi>=0){xOpen(xi);return}$('sheet').classList.remove('open');xBack();render();toast('همه شماره‌های این لیست تمام شد');return}
  var q=qlist(),i=q.indexOf(cur.row),nx=null;
  for(var k=i+1;k<q.length;k++){var l=byRow(q[k]);if(l&&(tab==='follow'||isTodo(l))){nx=l;break}}
  if(nx)openSheet(nx.row);else{qsnap=null;$('sheet').classList.remove('open');render();toast('همه شماره‌های این لیست تمام شد')}
@@ -1240,6 +1322,8 @@ function logout(user){/* ثبت‌های نرفته پاک نمی‌شوند؛ �
 
 document.addEventListener('click',function(e){
  var t=e.target;
+ var xk=t.closest('[data-xi]');if(xk){XQ={L:XL[xk.dataset.xs].slice(),i:0,s:xk.dataset.xs};XH='';xOpen(+xk.dataset.xi,!!t.closest('[data-xc]'));return}
+ if(t.closest('[data-stepgo]')){tab='follow';fuSeg='step';sset('ca-nav',tab);render();$('main').scrollTop=0;return}
  var call=t.closest('[data-call]');
  if(call){e.stopPropagation();var id=call.dataset.call;qstart();openSheet(id);markCall();return}
  var c=t.closest('.card');if(c){qstart();openSheet(c.dataset.id);return}
@@ -1251,11 +1335,11 @@ document.addEventListener('click',function(e){
  if(t.closest('#logout')||t.closest('#logout2')){if(DEMO){toast('در نسخه نمونه ورود و خروج نداریم');return}logout(true);toast('خارج شدی');return}
  if(t.closest('#theme')){toggleTheme();return}
  if(t.closest('#refresh')){var rb=$('refresh');if(rb.classList.contains('spin'))return;rb.classList.remove('done');rb.classList.add('spin');var t0=Date.now(),p=flush().then(function(){return fetchLeads()});if(tab==='report'&&experts.length)p=p.then(function(){return repLoad(true)});p.then(function(){setTimeout(function(){rb.classList.remove('spin');rb.classList.add('done');setTimeout(function(){rb.classList.remove('done')},1400)},Math.max(0,600-(Date.now()-t0)))},function(){rb.classList.remove('spin');toast('به‌روزرسانی نشد، دوباره بزن')});return}
- if(t.closest('#back')){if(needReason(e))return;autoSave(true);clearDraft();qsnap=null;$('sheet').classList.remove('open');render();return}
+ if(t.closest('#back')){if(needReason(e))return;autoSave(true);clearDraft();qsnap=null;$('sheet').classList.remove('open');xBack();render();return}
  if(t.closest('#skip')){clearDraft();goNext();return}
  if(t.closest('#next')){if(needReason(e))return;autoSave(true);clearDraft();goNext();return}
  if(t.closest('#cpmsg')){copyText(FOLLOW_MSG,'پیام کپی شد؛ در تلگرام یا پیامک بفرست');return}
- var cn=t.closest('#callnext');if(cn){if(!cn.dataset.row){e.preventDefault();return}if(needReason(e))return;autoSave(true);clearDraft();openSheet(cn.dataset.row);markCall();return}
+ var cn=t.closest('#callnext');if(cn){if(!cn.dataset.row){e.preventDefault();return}if(needReason(e))return;autoSave(true);clearDraft();if(XQ){var xi=xNextI();if(xi>=0)xOpen(xi,1);return}openSheet(cn.dataset.row);markCall();return}
  if(t.closest('#docall')){markCall();return}
  if(t.closest('#cp')){copyText(shownPhone(cur.phone),'شماره کپی شد');return}
  if(t.closest('#cptg')){copyText(cur.tg,'آیدی تلگرام کپی شد');return}
@@ -1763,7 +1847,7 @@ document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e
 (function(){
  var st=document.createElement('style');st.textContent='.hq{display:flex;gap:8px;margin-top:10px}.hq button{flex:1;min-height:40px;border:0;border-radius:12px;background:rgba(201,233,248,.18);color:var(--onstrong);font-size:14px;font-weight:600;cursor:pointer;padding:6px 8px;white-space:nowrap}.hq .mc{background:var(--yellow);color:var(--accInk)}.xs input,.xs textarea{width:100%;border:1.5px solid var(--ice2);border-radius:14px;padding:11px 14px;background:var(--surf);color:var(--tx);font-family:inherit;font-size:15px}.xs .fl{margin-top:14px}.fp{background:var(--surf);color:var(--tx);border:1.5px solid var(--ice2);border-radius:16px;padding:12px 14px;margin-top:12px}.fp .hd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.fp .hd b{font-size:16px}.fp .cpy2{border:0;background:var(--ice2);color:var(--tx);border-radius:9px;padding:5px 10px;font-size:14px;cursor:pointer;direction:ltr}.fa{border-top:1px solid var(--ice2);margin-top:10px;padding-top:8px;font-size:13.5px;line-height:1.9}.fa .w{font-weight:700;font-size:14.5px}.fa .no{color:var(--mute)}.fp .btn{min-height:42px;margin-top:10px;width:100%;font-size:14px}.xerr{color:var(--red,#c0392b);font-size:13.5px;margin-top:8px;font-weight:600}.gall{margin-top:4px;width:100%}.fa .txt{white-space:pre-wrap;overflow-wrap:anywhere}';document.head.appendChild(st);
  var hq=document.createElement('div');hq.className='hq';hq.innerHTML='<button type="button" id="gsb">🔎 جستجوی کل</button><button type="button" id="mcb" class="mc">📞 تماس جدید</button>';document.querySelector('header').appendChild(hq);
- window.__hq=function(){$('mcb').style.display=viewAs==='me'?'':'none'};window.__hq();
+ window.__hq=function(){$('mcb').style.display=viewAs==='me'?'':'none';hq.style.display=exView()?'none':''};window.__hq();
  var mk=function(id,t){var s=document.createElement('section');s.className='sheet xs';s.id=id;s.setAttribute('aria-label',t);s.innerHTML='<div class="top"><button type="button" data-x="'+id+'" aria-label="بازگشت">→</button><div style="flex:1;font-weight:700">'+t+'</div></div><div class="body"></div>';$('app').insertBefore(s,$('sheet').nextSibling);return s};
  var F=mk('fsheet','جستجوی کل'),M=mk('msheet','تماس جدید'),bd=function(x){return '<bdi dir="ltr">'+esc(x)+'</bdi>'};
  var EN={bad_phone:'شماره تماس درست نیست.',no_reason:'اول دلیل تماس را بنویس.',bad_fields:'مدت را به شکل 25 یا 25:30 بنویس.',bad_action:'سرور هنوز به‌روز نشده.'};
