@@ -766,6 +766,24 @@ function weekDays(){ // از شنبه تا امروز
  return out;
 }
 function countBy(arr,key,vals){return vals.map(function(v){return [v,arr.filter(function(l){return l[key]===v}).length]}).filter(function(p){return p[1]>0})}
+/* ---------- 10 دی: «لول 2های من»؛ هر کارشناس فقط مال خودش. سرور هم فقط همان را می‌دهد (statsOut_) ---------- */
+var RGM='';
+function regBox(){
+ if(!exView()||!CONVL||CONVK!==(viewAs||'me'))return '';
+ var now=new Date(),td=jfull(now),cm=td.slice(0,7),wk=weekDays().map(jfull),by={},ms=[cm],rows=allRows();
+ var L=CONVL.map(function(c){return {d:jdPast(c.day),k:c.k,tg:String(c.tg||'').replace(/^@/,'')}}).filter(function(c){return c.d});
+ L.forEach(function(c){var m=c.d.slice(0,7);if(ms.indexOf(m)<0)ms.push(m)});ms.sort().reverse();
+ var m=ms.indexOf(RGM)>=0?RGM:cm,A=L.filter(function(c){return c.d.slice(0,7)===m}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}),nm=function(x){return MONTHS[+x.slice(5)-1]+(x.slice(0,4)===cm.slice(0,4)?'':' '+x.slice(0,4))};
+ rows.forEach(function(r){if(r.k&&r.name&&!by[r.k])by[r.k]=r.name});
+ var n=function(f){return L.filter(f).length};
+ return '<div class="sec">🎉 لول 2های من</div><div class="rgb"><div class="rgh"><div><b>'+A.length+'</b><span>'+(m===cm?'این ماه':nm(m))+'</span></div><div><b>'+n(function(c){return wk.indexOf(c.d)>=0})+'</b><span>این هفته</span></div><div><b>'+n(function(c){return c.d===td})+'</b><span>امروز</span></div></div>'+
+  (ms.length>1?'<label class="rgm">ماه <select id="rgsel" class="fsel">'+ms.map(function(x){return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+nm(x)+' ('+n(function(c){return c.d.slice(0,7)===x})+')</option>'}).join('')+'</select></label>':'')+
+  (A.length?'<ol class="rgl">'+A.map(function(c){var ph=/^9\d{9}$/.test(c.k)?'0'+c.k:c.k,cp=function(v){return '<button type="button" class="rgc" dir="ltr" data-rgc="'+esc(v)+'">'+esc(v)+'</button>'};return '<li><div><b>'+esc(by[c.k]||'اسم ثبت نشده')+'</b><span>'+(c.tg?cp('@'+c.tg):'<small>بدون آیدی</small>')+cp(ph)+'</span></div><time>'+(+c.d.slice(8))+' '+MONTHS[+c.d.slice(5,7)-1]+'</time></li>'}).join('')+'</ol>':'<div class="empty" style="padding:14px">در '+nm(m)+' هنوز لول 2ای به اسم تو ثبت نشده.</div>')+
+  '<div class="rgn">کارشناس‌های دیگر این فهرست را نمی‌بینند. برای کپی، روی آیدی یا شماره بزن.</div></div>';
+}
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.rgc'):null;if(b)copyText(b.getAttribute('data-rgc'))});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='rgsel'){RGM=e.target.value;render()}});
+(function(){var st=document.createElement('style');st.textContent='.rgb{background:var(--surf);color:var(--tx);border:1.5px solid var(--ice2);border-radius:18px;padding:12px 14px;margin-bottom:12px}.rgh{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.rgh b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.rgh span,.rgl small,.rgl time,.rgn,.rgm{color:var(--mute);font-size:12px}.rgm{display:flex;align-items:center;gap:8px;margin-top:10px}.rgm select{flex:1}.rgl{list-style:none;margin:10px 0 0;padding:0}.rgl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ice2)}.rgl b{display:block;font-size:14px}.rgl time{flex:none}.rgl span{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}.rgc{font:inherit;font-size:13px;color:var(--tx);background:transparent;border:1px solid var(--ice2);border-radius:9px;padding:5px 9px;min-height:32px;cursor:pointer}.rgn{margin-top:8px}';document.head.appendChild(st)})();
 /* پیام آماده پیگیری برای بی‌پاسخ‌ها — متن را می‌شود عوض کرد */
 var FOLLOW_MSG='درود بر شما\nوقتتون بخیر باشه 🌸\n\nاز آکادمی فارکس فارسی باهاتون تماس گرفتم ولی متاسفانه موفق نشدم صحبت کنم 📞\n\nهر زمان فرصت داشتید همین‌جا خبرم کنید تا در خدمتتون باشم 🙏';
 /* هدف روزانه تماس هر کارشناس */
@@ -924,7 +942,7 @@ function allRows(){
 function loadStats(force){
  if(DEMO||!code||SBUSY)return;var k=viewAs||'me';
  if(!force&&SKEY===k&&Date.now()-SAT<45000)return;
- SBUSY=1;api({action:'stats'}).then(function(r){SBUSY=0;if(r&&r.ok&&r.rows){var ss=JSON.stringify([r.rows,r.seg||[]]);var same=ss===SSIG&&SKEY===k;SSIG=ss;SROWS=r.rows.map(sRow);SEGS=segIn(r.seg);CONVL=r.conv||null;CONVK=k;SKEY=k;SAT=Date.now();if(!same)sset('cs|'+k,{rows:r.rows,seg:r.seg||[],conv:r.conv||null});if(same)return;if(!$('sheet').classList.contains('open'))softRender();else{updSub();paintHist()}}}).catch(function(){SBUSY=0});
+ SBUSY=1;api({action:'stats'}).then(function(r){SBUSY=0;if(r&&r.ok&&r.rows){var ss=JSON.stringify([r.rows,r.seg||[],r.conv||null]);var same=ss===SSIG&&SKEY===k;SSIG=ss;SROWS=r.rows.map(sRow);SEGS=segIn(r.seg);CONVL=r.conv||null;CONVK=k;SKEY=k;SAT=Date.now();if(!same)sset('cs|'+k,{rows:r.rows,seg:r.seg||[],conv:r.conv||null});if(same)return;if(!$('sheet').classList.contains('open'))softRender();else{updSub();paintHist()}}}).catch(function(){SBUSY=0});
 }
 /* ---------- 10 دی: جستجو در همه‌ی تب‌های خود کارشناس و «یک قدم تا لول 2» ---------- */
 var XQ=null,XH='',XSIG='',STEPNM='🔥 یک قدم تا لول 2';
@@ -1075,6 +1093,7 @@ function render(){
   var tsec=0,tn=0;td.forEach(function(l){if(l.status!=='پاسخ داد')return;var v=String(l.dur||'').trim(),m=v.match(/^(?:(\d+):)?(\d+):(\d{1,2})$/);if(m){tsec+=(+(m[1]||0))*3600+(+m[2])*60+(+m[3]);tn++}else if(/^\d+$/.test(v)){tsec+=(+v)*60;tn++}});
   var th=Math.floor(tsec/3600),tm=Math.floor(tsec%3600/60),tss=tsec%60;
   html+='<div class="stat talk"><b dir="ltr">'+th+':'+(tm<10?'0':'')+tm+':'+(tss<10?'0':'')+tss+'</b><span>مدت مکالمه '+(isTd?'امروز':'آن روز')+'، فقط پاسخ‌داده (ساعت:دقیقه:ثانیه)'+(tn?' • میانگین هر تماس '+msMin(tsec/tn/60)+' دقیقه':'')+'</span></div>';
+  html+=regBox();
   if(isTd)html+='<div class="sec">باقی‌مانده برای تماس: '+leads.filter(isTodo).length+' • پیگیری امروز: '+dueList().length+'</div>';
   if(viewAs==='me'&&!isTd){html+=dayList(td)}else{html+='<div class="sec">گزارش کارکرد</div><div class="chips"><button class="chip" data-rep="day" aria-pressed="'+(repMode==='day')+'">گزارش امروز</button><button class="chip" data-rep="week" aria-pressed="'+(repMode==='week')+'">گزارش این هفته</button></div>';
   if(repMode==='day'){var rt=repTexts();html+='<div class="repf">'+REPF.map(function(x){return '<label class="rl" for="rp_'+x[0]+'">'+x[1]+'</label><textarea class="rin" id="rp_'+x[0]+'" data-rk="'+x[0]+'" rows="2">'+esc(rt[x[0]]||'')+'</textarea>'}).join('')+'</div>'}
